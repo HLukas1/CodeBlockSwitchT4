@@ -217,9 +217,9 @@ Beim Einschalten erscheint das Startlogo, dann wird einmal der Fehlerspeicher ge
 
 **Live**
 
-Zeigt genau die Werte, die unter **OLED** ausgewählt sind – in derselben Reihenfolge und mit deinen Bezeichnungen. Der Wert, der gerade am Gerät zu sehen ist, ist blau markiert.
+Zeigt genau die Werte, die unter **OLED** ausgewählt sind – in derselben Reihenfolge und mit deinen Bezeichnungen. Der Wert, der gerade am Gerät zu sehen ist, steht oben groß unter **„Am Gerät“** und ist darunter blau markiert.
 
-Ist der Codeblock unter **OLED** eingeblendet, steht er hier als eigene Karte (102 PS / 138 PS) mit einem Knopf zum Umschalten. Ist er ausgeblendet, fehlt er auch hier, und die Umschaltung ist abgeschaltet. Nach dem Schreiben erscheint **„Bitte Zündungswechsel durchführen“** – die neue Leistung ist erst nach Zündung aus/an aktiv. Eine Leistungsänderung gibt es nur mit angepasster Motorsoftware.
+Ist der Codeblock unter **OLED** eingeblendet, steht er hier als Umschalter **102 PS | 138 PS**: Die aktive Seite ist hervorgehoben, Tippen auf die andere schaltet nach einer Rückfrage um. Ist er ausgeblendet, fehlt er auch hier, und die Umschaltung ist abgeschaltet. Nach dem Schreiben erscheint **„Bitte Zündungswechsel durchführen“** – die neue Leistung ist erst nach Zündung aus/an aktiv. Eine Leistungsänderung gibt es nur mit angepasster Motorsoftware.
 
 </td>
 </tr>
@@ -243,10 +243,10 @@ Blättert durch alle Messwerteblöcke 1–255 des Motorsteuergeräts. Jede Karte
 
 Legt fest, was am Gerät und auf der Live-Seite angezeigt wird:
 
-- ▲ ▼ Reihenfolge (erster Eintrag = Startbildschirm), auch für den Codeblock
-- ✕ ausblenden, **+** wieder anzeigen
-- ✎ Bezeichnung / Einheit fürs OLED (max. 9 Zeichen)
-- 🗑 eigenen Messwert löschen
+- **Pfeile:** Reihenfolge (erster Eintrag = Startbildschirm), auch für den Codeblock
+- **Kreuz:** ausblenden, **Plus:** wieder anzeigen
+- **Stift:** Bezeichnung / Einheit fürs OLED (max. 9 Zeichen)
+- **Papierkorb:** eigenen Messwert löschen
 
 Die Reihenfolge wird mit **„Reihenfolge speichern“** übernommen, alles andere sofort.
 
