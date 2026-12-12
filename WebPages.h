@@ -5,108 +5,157 @@
 // GEMEINSAMES STYLESHEET (/app.css)
 // =====================================================
 const char APP_CSS[] PROGMEM = R"rawliteral(
-:root{color-scheme:dark;--bg:#080c12;--surface:#111821;--surface2:#18212d;--line:#232f3e;--line2:#324257;--text:#eef3f9;--muted:#8a99ad;--faint:#5f6e82;--accent:#4fb8ff;--accent-bg:rgba(79,184,255,.12);--green:#3ccf91;--green-bg:rgba(60,207,145,.13);--red:#ff6b78;--red-bg:rgba(255,107,120,.13);--amber:#f5b94f;--amber-bg:rgba(245,185,79,.13);--r:16px}
+:root{color-scheme:dark;--bg:#000;--surface:#121315;--surface2:#1c1e21;--surface3:#26292d;--line:#24272b;--line2:#363a40;--text:#f3f5f7;--text2:#c6cbd1;--muted:#8f969f;--faint:#5e646c;--accent:#4fb8ff;--accent-bg:rgba(79,184,255,.14);--on-accent:#03121e;--green:#37c97f;--green-bg:rgba(55,201,127,.14);--red:#ff5f6d;--red-bg:rgba(255,95,109,.14);--amber:#f5b240;--amber-bg:rgba(245,178,64,.14);--r:16px;--r-md:12px;--r-sm:10px;--fs-display:60px;--fs-title:30px;--fs-body:15px;--fs-cap:12px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:var(--bg)}
-body{margin:0;min-height:100vh;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--bg);line-height:1.45;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-main{max-width:860px;margin:0 auto;padding:0 16px 24px}
-header{position:sticky;top:0;z-index:5;background:rgba(8,12,18,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(35,47,62,.6)}
-.hd{max-width:860px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-h1{margin:0;font-size:19px;font-weight:720;letter-spacing:-.02em}
-.sub{font-size:12px;color:var(--muted);margin-top:1px}
-.pill{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:650;padding:6px 11px;border-radius:999px;background:var(--surface2);color:var(--muted);white-space:nowrap}
-.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,Roboto,"Segoe UI",sans-serif;font-size:var(--fs-body);color:var(--text);background:var(--bg);line-height:1.45;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+main{max-width:720px;margin:0 auto;padding:4px 16px 24px}
+header{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.88);backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px);padding-top:env(safe-area-inset-top)}
+.hd{max-width:720px;margin:0 auto;padding:14px 16px 12px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.hd>div{min-width:0}
+h1{margin:0;font-size:var(--fs-title);font-weight:750;letter-spacing:-.025em;line-height:1.1}
+.sub{font-size:13px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.pill{display:inline-flex;align-items:center;gap:6px;flex:none;font-size:12px;font-weight:650;padding:5px 10px;border-radius:999px;background:var(--surface2);color:var(--muted);white-space:nowrap;margin-bottom:3px}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .pill.ok{background:var(--green-bg);color:var(--green)}
 .pill.err{background:var(--red-bg);color:var(--red)}
 .pill.run{background:var(--amber-bg);color:var(--amber)}
-h2{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.11em;margin:24px 2px 10px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
-@media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
-.card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
-.card.on{border-color:rgba(79,184,255,.55);box-shadow:inset 0 0 0 1px rgba(79,184,255,.25)}
-.card.pick{cursor:pointer;transition:border-color .15s,transform .15s}
-.card.pick:hover{border-color:var(--line2)}
-.card.pick:active{transform:scale(.98)}
-.lbl{font-size:12px;font-weight:600;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.card.on .lbl{padding-right:44px}
-.val{font-size:clamp(28px,8vw,38px);font-weight:720;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:6px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+h2{font-size:13px;font-weight:600;color:var(--muted);margin:26px 4px 8px}
+.hero{margin-top:10px;padding:18px 18px 20px;border-radius:var(--r);background:var(--surface)}
+.hero[hidden]{display:none}
+.hero .k{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.hero .k::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-bg)}
+.hero .n{margin-top:10px;font-size:15px;font-weight:600;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero .v{margin-top:2px;font-size:var(--fs-display);font-weight:700;letter-spacing:-.045em;line-height:1.05;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero .v small{margin-left:8px;font-size:18px;font-weight:600;letter-spacing:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{position:relative;display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:5px;background:var(--surface);border-radius:var(--r);padding:14px 14px 13px;min-width:0;box-shadow:inset 0 0 0 1px transparent}
+.card.on{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.card.pick{cursor:pointer}
+.lbl{grid-column:1/-1;font-size:var(--fs-cap);font-weight:600;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card.on .lbl{padding-right:18px}
+.val{margin-top:6px;font-size:28px;font-weight:700;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .val.dim{color:var(--faint)}
-.unit{font-size:13px;color:var(--muted);margin-top:2px;min-height:19px}
-.badge{position:absolute;top:13px;right:13px;font-size:10px;font-weight:750;letter-spacing:.05em;padding:3px 7px;border-radius:6px;background:var(--accent-bg);color:var(--accent)}
-.raw{font-size:11px;color:var(--faint);margin-top:8px;font-variant-numeric:tabular-nums}
-.note{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--muted);font-size:14px;margin-top:16px}
-.note.warn{background:var(--amber-bg);border-color:rgba(245,185,79,.25);color:var(--amber)}
-.hint{font-size:12px;color:var(--faint);margin:8px 2px 0}
+.unit{font-size:13px;font-weight:600;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.badge{position:absolute;top:15px;right:14px;width:8px;height:8px;padding:0;border-radius:50%;background:var(--accent);font-size:0;color:transparent;box-shadow:0 0 0 4px var(--accent-bg)}
+.raw{grid-column:1/-1;font-size:11px;color:var(--faint);margin-top:8px;font-variant-numeric:tabular-nums}
+.cbcard{display:flex;flex-direction:column;align-items:stretch;gap:10px;grid-column:1/-1}
+.cbcard .lbl{padding:0}
+.cbcard .badge{top:16px}
+.cbcard .unit[hidden]{display:none}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:var(--r-md);background:var(--bg)}
+.seg button{height:48px;border-radius:9px;font-size:17px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.seg button.act{background:var(--surface3);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+.seg button:disabled{opacity:1;cursor:default}
+.seg button:disabled:not(.act){color:var(--faint)}
+.note{background:var(--surface);border-radius:var(--r-md);padding:12px 14px;color:var(--text2);font-size:14px;margin-top:12px}
+.note[hidden]{display:none}
+.note.warn{background:var(--amber-bg);color:var(--amber)}
+.hint{font-size:13px;color:var(--faint);margin:10px 4px 0}
+.hint b{color:var(--muted)}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-button:disabled{opacity:.45;cursor:wait}
+button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:12px;font-size:15px;font-weight:680;background:var(--surface2);border:1px solid var(--line)}
-.btn.pri{background:var(--accent);border-color:var(--accent);color:#04121f}
-.btn.dan{background:var(--red-bg);border-color:rgba(255,107,120,.3);color:var(--red)}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-.row{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px;margin-bottom:8px}
-.row span{flex:1;min-width:0;font-size:14px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row small{color:var(--faint);font-weight:500}
-.ib{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:var(--surface2);border:1px solid var(--line);font-size:14px}
-.ib.del{background:var(--red-bg);border-color:rgba(255,107,120,.25);color:var(--red)}
-.ib.add{background:var(--green-bg);border-color:rgba(60,207,145,.25);color:var(--green)}
-.step{display:flex;gap:8px;align-items:center;margin-top:16px}
-.step input{flex:1;min-width:0;height:50px;text-align:center;font:inherit;font-size:20px;font-weight:700;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:12px}
-.step .ib{width:50px;height:50px;font-size:22px;border-radius:12px}
-.f{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:12px;padding:14px 16px;margin-bottom:10px}
-.f.sp{border-left-color:var(--amber)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;padding:0 16px;border-radius:var(--r-md);font-size:16px;font-weight:650;background:var(--surface2);color:var(--text)}
+.btn.pri{background:var(--accent);color:var(--on-accent)}
+.btn.dan{background:var(--red-bg);color:var(--red)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.row{display:flex;align-items:center;gap:4px;min-height:58px;background:var(--surface);border-radius:var(--r-md);padding:6px 6px 6px 16px;margin-bottom:8px}
+.row span{flex:1;min-width:0;font-size:15px;font-weight:550;line-height:1.3;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+.row small{color:var(--faint);font-weight:500;font-size:12px}
+.ib{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r-sm);background:var(--surface2);color:var(--text2);font-size:16px}
+.ib.del{background:var(--red-bg);color:var(--red)}
+.ib.add{background:var(--green-bg);color:var(--green)}
+.ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.step{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;margin-top:10px}
+.step input{min-width:0;height:52px;text-align:center;font:inherit;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text);background:var(--surface);border:0;border-radius:var(--r-md)}
+.step .ib{width:52px;height:52px;font-size:22px;border-radius:var(--r-md);background:var(--surface)}
+.f{background:var(--surface);border-radius:var(--r);padding:16px;margin-bottom:8px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.code{font-size:21px;font-weight:760;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.code{font-size:22px;font-weight:750;letter-spacing:.01em;font-variant-numeric:tabular-nums}
 .obd{font-size:12px;color:var(--accent);margin-left:8px;font-weight:700}
-.tag{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--red-bg);color:var(--red)}
+.tag{font-size:12px;font-weight:650;padding:4px 10px;border-radius:999px;background:var(--red-bg);color:var(--red)}
 .sp .tag{background:var(--amber-bg);color:var(--amber)}
-.ttl{font-size:15px;font-weight:650;margin-top:8px}
-.txt{color:#c3cedb;margin-top:6px;font-size:14px}
-.sec{margin-top:10px;font-size:13px;color:#c3cedb}
-.sec b{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.09em;margin-bottom:2px}
+.ttl{font-size:16px;font-weight:650;margin-top:8px;line-height:1.35}
+.txt{color:var(--text2);margin-top:4px;font-size:14px}
+.sec{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--text2)}
+.sec+.sec{margin-top:10px;padding-top:0;border-top:0}
+.sec b{display:block;color:var(--muted);font-size:12px;font-weight:600;margin-bottom:2px}
 .unk{margin-top:8px;font-size:13px;color:var(--amber)}
-.empty{text-align:center;color:var(--green);background:var(--green-bg);border-radius:12px;padding:18px;font-weight:600}
-.set{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:10px}
+.empty{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--green);background:var(--green-bg);border-radius:var(--r);padding:22px;font-weight:650}
+.empty::before{content:"";width:18px;height:18px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.set{background:var(--surface);border-radius:var(--r);padding:16px;margin-bottom:8px}
 .set-h{display:flex;align-items:center;gap:10px}
-.set-h label{flex:1;font-size:15px;font-weight:620}
-.info{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--line2);color:var(--accent);font-size:13px;font-weight:750;font-style:italic;font-family:Georgia,serif}
-.info[aria-expanded=true]{background:var(--accent-bg);border-color:var(--accent)}
-.desc{display:none;font-size:13px;color:#b9c5d3;background:var(--surface2);border-radius:10px;padding:10px 12px;margin-top:10px}
+.set-h label{flex:1;font-size:16px;font-weight:600}
+.info{position:relative;flex:none;width:26px;height:26px;border-radius:50%;background:var(--surface2);color:var(--accent);font-size:13px;font-weight:750;font-style:italic;font-family:Georgia,serif}
+.info::after{content:"";position:absolute;inset:-9px}
+.info[aria-expanded=true]{background:var(--accent);color:var(--on-accent)}
+.desc{display:none;font-size:14px;color:var(--text2);background:var(--surface2);border-radius:var(--r-sm);padding:12px 14px;margin-top:12px;line-height:1.5}
 .desc.open{display:block}
 .desc b{color:var(--text)}
 .ctl{display:flex;align-items:center;gap:8px;margin-top:12px}
-.ctl input{flex:1;min-width:0;height:46px;text-align:center;font:inherit;font-size:18px;font-weight:700;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px}
-.ctl .ib{width:46px;height:46px;font-size:20px;border-radius:10px}
-.ctl .u{width:22px;color:var(--muted);font-size:14px}
-.meta{font-size:12px;color:var(--faint);margin-top:8px}
-.meta b{color:var(--muted);font-weight:600}
-.cbcard{display:flex;align-items:center;gap:14px;grid-column:1/-1}
-.cbcard>div{flex:1;min-width:0}
-.cbcard .lbl{padding:0;display:flex;align-items:center;gap:7px}
-.cbcard .badge{position:static}
-.cbcard .btn{flex:none;width:auto;padding:12px 14px;font-size:14px}
-.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.72)}
+.ctl input{flex:1;min-width:0;height:48px;text-align:center;font:inherit;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm)}
+.ctl input:disabled{color:var(--faint)}
+.ctl .ib{width:48px;height:48px;font-size:20px}
+.ctl .u{width:24px;color:var(--muted);font-size:14px}
+.ctl .sv{flex:none;width:auto;min-height:48px;padding:0 14px;font-size:14px}
+.meta{font-size:13px;color:var(--faint);margin-top:10px}
+.meta b{color:var(--text2);font-weight:600}
+.group{background:var(--surface);border-radius:var(--r);overflow:hidden;margin-bottom:8px}
+.group>.set{background:none;border-radius:0;margin:0}
+.group>.set+.set{box-shadow:0 -1px 0 var(--line)}
+.set.na{opacity:.5}
+.list{background:var(--surface);border-radius:var(--r);overflow:hidden}
+.list>.row{background:none;border-radius:0;margin:0}
+.list>.row+.row{box-shadow:0 -1px 0 var(--line)}
+.list>.hint{margin:0;padding:16px}
+.svc{display:flex;align-items:center;gap:14px}
+.svc>div{flex:1;min-width:0}
+.svc .lbl{font-size:13px}
+.svc .big{font-size:26px;font-weight:750;letter-spacing:-.02em;margin-top:2px}
+.svc .big.due{color:var(--amber)}
+.svc .big.okk{color:var(--green)}
+.svc .btn{flex:none;width:auto;padding:0 16px}
+.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:end center;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:rgba(0,0,0,.66)}
 .modal[hidden]{display:none}
-.dlg{width:100%;max-width:360px;background:var(--surface2);border:1px solid var(--line2);border-radius:var(--r);padding:22px;text-align:center}
-.dlg h3{margin:0;font-size:19px;font-weight:720;letter-spacing:-.01em}
-.dlg p{margin:10px 0 18px;font-size:14px;color:#c3cedb}
-.grp{margin-top:18px}
-.grp-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 2px 8px}
+.dlg{width:100%;max-width:420px;background:var(--surface2);border-radius:20px;padding:24px 20px 20px;text-align:center}
+.dlg h3{margin:0;font-size:20px;font-weight:720;letter-spacing:-.01em}
+.dlg p{margin:10px 0 20px;font-size:15px;color:var(--text2)}
+.dlg .btns{margin-top:0}
+.dlg .btn:not(.pri){background:var(--surface3)}
+.grp{margin-top:20px}
+.grp-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 4px 8px}
 .grp-h b{font-size:15px}
-.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
-.kv:first-child{border-top:0}
-.kv b{font-weight:650;white-space:nowrap}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:12px 0;box-shadow:0 -1px 0 var(--line);font-size:15px}
+.kv:first-child{box-shadow:none}
+.kv b{font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
 .kv b.dim{color:var(--faint);font-weight:500}
-.ecu{display:block;width:100%;height:48px;margin-top:16px;padding:0 14px;font:inherit;font-size:15px;font-weight:620;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:12px}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(12,17,24,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
-nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 10px;color:var(--faint);text-decoration:none;font-size:10.5px;font-weight:620}
-nav.tabs a.act{color:var(--accent)}
-nav.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ecu{display:block;width:100%;height:52px;margin-top:10px;padding:0 16px;font:inherit;font-size:16px;font-weight:600;color:var(--text);background:var(--surface);border:0;border-radius:var(--r-md);-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238f969f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:20px}
+.card.sk .lbl,.card.sk .val,.card.sk .unit{color:transparent;background:var(--surface2);border-radius:6px}
+.card.sk{overflow:hidden}
+.card.sk .lbl{width:55%}
+.card.sk .val{width:60px}
+.card.sk .unit{width:28px;min-height:12px}
+.card.sk::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.045),transparent);animation:sh 1.3s infinite}
+@keyframes sh{to{transform:translateX(100%)}}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:15;max-width:528px;margin:0 auto;padding:14px 16px;border-radius:var(--r-md);background:var(--surface3);font-size:15px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.toast.err{color:var(--red)}
+.toast[hidden]{display:none}
+.btn,.ib,.card.pick,.seg button{transition:transform .12s ease,background-color .15s,color .15s}
+.btn:active:not(:disabled),.ib:active:not(:disabled),.card.pick:active,.seg button:active:not(:disabled){transform:scale(.97)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(0,0,0,.9);backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px);box-shadow:0 -1px 0 var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:56px;padding:8px 1px 8px;color:var(--faint);text-decoration:none;font-size:10px;font-weight:600;letter-spacing:-.01em}
+nav.tabs a:active{opacity:.6}
+nav.tabs a.act{color:var(--text)}
+nav.tabs a.act svg{stroke:var(--accent)}
+nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 )rawliteral";
 
 // App-Infos für "Zum Startbildschirm hinzufügen" (/manifest.json)
-const char APP_MANIFEST[] PROGMEM = R"rawliteral({"name":"CodeBlockSwitchT4","short_name":"T4","start_url":"/","scope":"/","display":"standalone","background_color":"#080c12","theme_color":"#080c12","lang":"de","icons":[{"src":"/icon.png","sizes":"192x192","type":"image/png","purpose":"any maskable"}]})rawliteral";
+const char APP_MANIFEST[] PROGMEM = R"rawliteral({"name":"CodeBlockSwitchT4","short_name":"T4","start_url":"/","scope":"/","display":"standalone","background_color":"#000000","theme_color":"#000000","lang":"de","icons":[{"src":"/icon.png","sizes":"192x192","type":"image/png","purpose":"any maskable"}]})rawliteral";
 
 // Untere Navigation, in jede Seite eingebaut (aktiver Tab per JS)
 #define NAV_HTML R"rawliteral(
@@ -115,6 +164,7 @@ const char APP_MANIFEST[] PROGMEM = R"rawliteral({"name":"CodeBlockSwitchT4","sh
 <a href="/mwb" data-p="/mwb"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Messwerte</a>
 <a href="/faults" data-p="/faults"><svg viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4"/><path d="M12 17v.5"/></svg>Fehler</a>
 <a href="/oled" data-p="/oled"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6" width="8" height="6" rx="1"/><circle cx="12" cy="16.5" r="1.5"/></svg>OLED</a>
+<a href="/service" data-p="/service"><svg viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>Service</a>
 <a href="/settings" data-p="/settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Einstellungen</a>
 </div></nav>
 <script>document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.p===location.pathname)a.className='act'})</script>
@@ -130,7 +180,7 @@ try{const s=localStorage.getItem('ecu');if(ECUS.some(e=>e[0]===s))ecu=s;}catch(e
 function ecuName(a){const e=ECUS.find(x=>x[0]===a);return e?e[1]:'Adresse '+a;}
 function ecuSelect(onChange){
   const sel=document.getElementById('ecu');
-  ECUS.forEach(([a,n])=>{const o=document.createElement('option');o.value=a;o.textContent=a+' – '+n;sel.appendChild(o);});
+  ECUS.forEach(([a,n])=>{const o=document.createElement('option');o.value=a;o.textContent=a+' · '+n;sel.appendChild(o);});
   sel.value=ecu;
   sel.onchange=()=>{ecu=sel.value;try{localStorage.setItem('ecu',ecu);}catch(e){}onChange();};
 }
@@ -142,7 +192,7 @@ function ecuSelect(onChange){
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080c12">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -150,7 +200,7 @@ function ecuSelect(onChange){
 <link rel="icon" type="image/png" sizes="192x192" href="/icon.png">
 <link rel="apple-touch-icon" href="/icon.png">
 <link rel="manifest" href="/manifest.json">
-<link rel="stylesheet" href="/app.css?v=8">
+<link rel="stylesheet" href="/app.css?v=)rawliteral" FW_VERSION R"rawliteral(">
 <title>)rawliteral" title R"rawliteral(</title>
 </head>
 )rawliteral"
@@ -162,10 +212,11 @@ const char INDEX_HTML[] PROGMEM = HEAD_HTML("T4 Live") R"rawliteral(
 <body>
 <header><div class="hd"><div><h1>Live</h1><div class="sub">Werte aus der OLED-Auswahl</div></div><span class="pill" id="st">…</span></div></header>
 <main>
+<section class="hero" id="hero" hidden aria-live="polite"><div class="k">Am Gerät</div><div class="n" id="heroN"></div><div class="v" id="heroV"></div></section>
 <div class="note warn" id="diag" hidden>Diagnose ist aus – die K-Line ist frei. Zum Einschalten am Gerät im Spannungsbildschirm lange drücken.</div>
-<div class="grid" id="grid"></div>
+<div class="grid" id="grid"><div class="card sk"><div class="lbl">Wert</div><div class="val">00</div><div class="unit">x</div></div><div class="card sk"><div class="lbl">Wert</div><div class="val">00</div><div class="unit">x</div></div><div class="card sk"><div class="lbl">Wert</div><div class="val">00</div><div class="unit">x</div></div><div class="card sk"><div class="lbl">Wert</div><div class="val">00</div><div class="unit">x</div></div></div>
 <div class="note warn" id="cbErr" hidden></div>
-<p class="hint">Welche Werte hier erscheinen, legst du unter <b>OLED</b> fest. <span style="color:var(--accent)">OLED</span> markiert den Wert, der gerade am Gerät angezeigt wird.</p>
+<p class="hint">Welche Werte hier erscheinen, legst du unter <b>OLED</b> fest. Der blaue Punkt markiert den Wert, der gerade am Gerät angezeigt wird.</p>
 </main>
 <div class="modal" id="cycle" role="alertdialog" aria-modal="true" aria-labelledby="cycleT" hidden>
   <div class="dlg">
@@ -186,7 +237,7 @@ const cbClick=async()=>{
   if(!confirm('Auf '+PS[to]+' umschalten?'))return;
   cbWait=true;cbPosted=Infinity;
   $('cbErr').hidden=true;
-  $('cbBtn').disabled=true;$('cbBtn').textContent='Schreibe …';
+  document.querySelectorAll('#cb .seg button').forEach(b=>{b.disabled=true;if(!b.classList.contains('act'))b.textContent='Schreibe …';});
   try{
     const r=await fetch('/api/codeblock?to='+to,{method:'POST'});
     const d=await r.json();
@@ -207,18 +258,16 @@ function showCb(d,t0){
   const known=coding===2||coding===3;
   const shown=!!$('cb');
   if(shown){
-    const v=$('cbVal');
-    v.textContent=known?PS[coding]:(coding?coding:'-');
-    v.className='val'+(coding?'':' dim');
     $('cbPs').hidden=known;
-    $('cbPs').textContent=coding?'Unbekannte Codierung':'Noch nicht gelesen';
+    $('cbPs').textContent=coding?'Unbekannte Codierung ('+coding+')':'Noch nicht gelesen';
     $('cb').classList.toggle('on',d.cb);
     $('cbBadge').hidden=!d.cb;
-    const b=$('cbBtn');
-    b.hidden=!known||!d.diag;
-    b.disabled=cbWait;
-    if(cbWait)b.textContent='Schreibe …';
-    else if(known)b.textContent=PS[coding===2?3:2];
+    document.querySelectorAll('#cb .seg button').forEach(b=>{
+      const c=+b.dataset.c,cur=c===coding;
+      b.classList.toggle('act',cur);b.setAttribute('aria-pressed',cur);
+      b.disabled=cbWait||!known||!d.diag||cur;
+      b.textContent=(cbWait&&!cur)?'Schreibe …':PS[c];
+    });
   }
   if(!cbWait){$('cbErr').hidden=!shown||!d.cbErr;$('cbErr').textContent=d.cbErr;}
   if(t0>=ackDone){
@@ -233,8 +282,8 @@ function build(items){
     const c=document.createElement('div');
     if(it.id===6){
       c.className='card cbcard';c.id='cb';
-      c.innerHTML='<div><div class="lbl">Codeblock<span class="badge" id="cbBadge" hidden>OLED</span></div><div class="val dim" id="cbVal">-</div><div class="unit" id="cbPs">&nbsp;</div></div><button class="btn pri" id="cbBtn" hidden></button>';
-      c.querySelector('#cbBtn').onclick=cbClick;
+      c.innerHTML='<div class="lbl">Codeblock · Leistung</div><span class="badge" id="cbBadge" hidden>OLED</span><div class="seg" role="group" aria-label="Codeblock"><button data-c="2" disabled>102 PS</button><button data-c="3" disabled>138 PS</button></div><div class="unit" id="cbPs" hidden></div>';
+      c.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{if(+b.dataset.c!==coding)cbClick();});
     }else{
       c.className='card';c.id='c'+it.id;
       c.innerHTML='<div class="lbl"></div><div class="val">-</div><div class="unit"></div><span class="badge" hidden>OLED</span>';
@@ -265,6 +314,21 @@ async function upd(){
       c.querySelector('.badge').hidden=!on;
     });
 
+    // Großanzeige: was gerade am Gerät angezeigt wird
+    const cur=d.items.find(it=>(d.cb?it.id===6:it.id===d.cur));
+    const hero=$('hero');
+    if(cur){
+      hero.hidden=false;
+      $('heroN').textContent=cur.id>=10?'★ '+cur.n:cur.n;
+      const hv=$('heroV');hv.textContent='';
+      if(cur.id===6){hv.textContent=PS[coding]||'-';}
+      else{
+        const ok=!cur.k||d.connected;
+        hv.textContent=ok?cur.v:'-';
+        if(cur.u){const u=document.createElement('small');u.textContent=cur.u;hv.appendChild(u);}
+      }
+    }else hero.hidden=true;
+
     diag.hidden=d.diag;
     if(!d.diag){st.textContent='Diagnose aus';st.className='pill run';}
     else{st.textContent=d.connected?'MSG verbunden':'MSG getrennt';st.className='pill '+(d.connected?'ok':'err');}
@@ -282,7 +346,7 @@ upd();
 // =====================================================
 const char MWB_HTML[] PROGMEM = HEAD_HTML("Messwerteblöcke") R"rawliteral(
 <body>
-<header><div class="hd"><div><h1>Messwerteblöcke</h1><div class="sub">Karte antippen = als ★ aufs OLED</div></div><span class="pill" id="st">…</span></div></header>
+<header><div class="hd"><div><h1>Messwerte</h1><div class="sub">Wert antippen, um ihn als ★ aufs OLED zu legen</div></div><span class="pill" id="st">…</span></div></header>
 <main>
 <div class="step">
   <button class="ib" id="prev" aria-label="Vorheriger Block">&minus;</button>
@@ -290,20 +354,23 @@ const char MWB_HTML[] PROGMEM = HEAD_HTML("Messwerteblöcke") R"rawliteral(
   <button class="ib" id="next" aria-label="Nächster Block">+</button>
 </div>
 <div class="note" id="msg"></div>
-<div class="grid" id="grid"></div>
+<div class="grid" id="grid"><div class="card sk"><div class="lbl">Wert</div><div class="val">00</div><div class="unit">x</div></div><div class="card sk"><div class="lbl">Wert</div><div class="val">00</div><div class="unit">x</div></div><div class="card sk"><div class="lbl">Wert</div><div class="val">00</div><div class="unit">x</div></div><div class="card sk"><div class="lbl">Wert</div><div class="val">00</div><div class="unit">x</div></div></div>
 </main>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 )rawliteral" NAV_HTML R"rawliteral(
 <script>
 const st=document.getElementById('st'),grp=document.getElementById('grp'),grid=document.getElementById('grid'),msg=document.getElementById('msg');
-let g=1;
+const SK='<div class="card sk"><div class="lbl">Wert</div><div class="val">00</div><div class="unit">x</div></div>';
+let g=1,toastT=0;
 try{g=parseInt(localStorage.getItem('mwbGroup'))||1;}catch(e){}
+function toast(t,cls){const e=document.getElementById('toast');e.textContent=t;e.className='toast '+(cls||'');e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,3500);}
 grp.value=g;
 
 function setG(v){
   v=Math.max(1,Math.min(255,parseInt(v)||1));
   g=v;grp.value=v;
   try{localStorage.setItem('mwbGroup',v);}catch(e){}
-  grid.innerHTML='';
+  grid.innerHTML=SK.repeat(4);
   msg.textContent='Lade Block '+v+' …';
 }
 document.getElementById('prev').onclick=()=>setG(g-1);
@@ -329,8 +396,8 @@ async function pick(i,f){
   if(!confirm('„'+title+'“ als eigenen Messwert aufs OLED legen?'))return;
   try{
     const d=await (await fetch('/api/oled/custom?g='+g+'&f='+(i+1)+'&title='+encodeURIComponent(title)+'&unit='+encodeURIComponent(unit),{method:'POST'})).json();
-    alert(d.ok?'★ '+title+' wurde zum OLED hinzugefügt.':d.msg);
-  }catch(e){alert('ESP nicht erreichbar');}
+    toast(d.ok?'★ '+title+' liegt jetzt auf dem OLED':d.msg,d.ok?'ok':'err');
+  }catch(e){toast('ESP nicht erreichbar','err');}
 }
 
 async function upd(){
@@ -341,7 +408,7 @@ async function upd(){
     if(d.group===g&&d.dataGroup===g&&d.fields.length>0){
       grid.innerHTML='';
       d.fields.forEach((f,i)=>grid.appendChild(card(i,f)));
-      msg.textContent='Block '+g+(d.title?' – '+d.title:'')+(d.cond?' ('+d.cond+')':'');
+      msg.textContent='Block '+g+(d.title?' · '+d.title:'')+(d.cond?' ('+d.cond+')':'');
     }else if(d.error&&d.group===g){
       msg.textContent='Block '+g+' konnte nicht gelesen werden.';
     }else if(!d.connected){
@@ -362,7 +429,7 @@ upd();
 // =====================================================
 const char FAULT_HTML[] PROGMEM = HEAD_HTML("Fehlerspeicher") R"rawliteral(
 <body>
-<header><div class="hd"><div><h1>Fehlerspeicher</h1><div class="sub" id="sub">Motorelektronik (Adresse 01)</div></div><span class="pill" id="st">…</span></div></header>
+<header><div class="hd"><div><h1>Fehler</h1><div class="sub" id="sub">Motorelektronik (Adresse 01)</div></div><span class="pill" id="st">…</span></div></header>
 <main>
 <select id="ecu" class="ecu" aria-label="Steuergerät"></select>
 <div class="btns">
@@ -452,7 +519,7 @@ function summary(items){
 }
 
 function renderAll(){
-  list.innerHTML='';
+  list.innerHTML='';msg.hidden=false;
   sub.textContent='Alle Steuergeräte ('+ECUS.length+')';
   if(!results.length){
     if(!scanning)msg.textContent='Liest alle '+ECUS.length+' Steuergeräte nacheinander. Das erste Mal kann es einige Minuten dauern.';
@@ -461,7 +528,7 @@ function renderAll(){
   results.forEach(r=>{
     const g=document.createElement('div');g.className='grp';
     const h=document.createElement('div');h.className='grp-h';
-    const b=document.createElement('b');b.textContent=r.a+' – '+r.n;h.appendChild(b);
+    const b=document.createElement('b');b.textContent=r.a+' · '+r.n;h.appendChild(b);
     const p=document.createElement('span');
     const n=r.d.valid?r.d.faults.length:-1;
     p.className='pill '+(n<0?'err':(n?'run':'ok'));
@@ -480,7 +547,7 @@ async function scanAll(){
   st.textContent='läuft …';st.className='pill run';
   for(let i=0;i<ECUS.length;i++){
     const [a,n]=ECUS[i];
-    msg.textContent='Lese '+a+' – '+n+' ('+(i+1)+'/'+ECUS.length+') …';
+    msg.textContent='Lese '+a+' · '+n+' ('+(i+1)+'/'+ECUS.length+') …';
     const d=await readOne(a);
     results.push({a,n,d});
     renderAll();
@@ -503,7 +570,7 @@ function report(items,t,all,icon){
   const day=t.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const time=z(t.getHours())+':'+z(t.getMinutes())+':'+z(t.getSeconds());
   const iso=t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate())+' '+time;
-  const title=all?'Gesamtauszug':items[0].a+' – '+items[0].n;
+  const title=all?'Gesamtauszug':items[0].a+' · '+items[0].n;
   const fw=(items.find(r=>r.d.fw)||{d:{}}).d.fw||'';
   const total=items.reduce((s,r)=>s+(r.d.valid?r.d.faults.length:0),0);
   const bad=items.filter(r=>!r.d.valid).length;
@@ -612,6 +679,7 @@ async function upd(){
     const mine=d.addr===a;
     sub.textContent=ecuName(a)+' (Adresse '+a+')'+(mine&&d.ident?' · '+d.ident:'');
     msg.textContent=(mine||d.running)?d.status:'Noch nicht gelesen';
+    msg.hidden=mine&&!d.running&&d.valid&&d.faults.length===0;
     if(d.running){st.textContent='läuft …';st.className='pill run';btn(true);}
     else{
       const err=mine&&d.error,ok=mine&&d.valid;
@@ -645,17 +713,17 @@ upd();
 // =====================================================
 const char OLED_HTML[] PROGMEM = HEAD_HTML("OLED-Anzeige") R"rawliteral(
 <body>
-<header><div class="hd"><div><h1>OLED-Anzeige</h1><div class="sub">Reihenfolge, Einheiten, eigene Werte</div></div><span class="pill" id="st">…</span></div></header>
+<header><div class="hd"><div><h1>OLED</h1><div class="sub">Bildschirme, Reihenfolge, eigene Werte</div></div><span class="pill" id="st">…</span></div></header>
 <main>
 <h2>Reihenfolge (Taster)</h2>
-<div id="act"></div>
+<div class="list" id="act"></div>
 <p class="hint">Erster Eintrag = Startbildschirm. Diese Werte zeigt auch die Live-Seite.</p>
 
 <h2>Nicht angezeigt</h2>
-<div id="off"></div>
+<div class="list" id="off"></div>
 
 <h2>Eigene Messwerte</h2>
-<div id="cus"></div>
+<div class="list" id="cus"></div>
 <p class="hint">Hinzufügen: unter <b>Messwerte</b> eine Karte antippen.</p>
 
 <button class="btn pri" id="sv" style="margin-top:22px">Reihenfolge speichern</button>
@@ -674,12 +742,13 @@ function name(id){
 }
 function avail(){const a=[0,2,3,4,6];custom.forEach((c,i)=>{if(c.g)a.push(10+i);});return a;}
 
+const IC={edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',up:'<path d="M6 15l6-6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',hide:'<path d="M6 6l12 12M18 6L6 18"/>',add:'<path d="M12 5v14M5 12h14"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
 function row(txt,btns,sub){
   const r=document.createElement('div');r.className='row';
   const s=document.createElement('span');s.textContent=txt;
   if(sub){const m=document.createElement('small');m.textContent='  '+sub;s.appendChild(m);}
   r.appendChild(s);
-  btns.forEach(([t,f,cls,lbl])=>{const b=document.createElement('button');b.className='ib'+(cls?' '+cls:'');b.textContent=t;b.onclick=f;if(lbl)b.setAttribute('aria-label',lbl);r.appendChild(b);});
+  btns.forEach(([t,f,cls,lbl])=>{const b=document.createElement('button');b.className='ib'+(cls?' '+cls:'');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[t]+'</svg>';b.onclick=f;if(lbl)b.setAttribute('aria-label',lbl);r.appendChild(b);});
   return r;
 }
 function changed(){st.textContent='Nicht gespeichert';st.className='pill run';draw();}
@@ -687,19 +756,19 @@ function move(i,d){const j=i+d;if(j<0||j>=list.length)return;[list[i],list[j]]=[
 function hide(i){if(list.length>1){list.splice(i,1);changed();}}
 
 // Der Codeblock hat keine einstellbare Einheit
-function editBtn(id){return id===6?[]:[['✎',()=>edit(id),'','Einheit ändern']];}
+function editBtn(id){return id===6?[]:[['edit',()=>edit(id),'','Einheit ändern']];}
 
 function draw(){
   const act=document.getElementById('act'),off=document.getElementById('off'),cus=document.getElementById('cus');
   act.innerHTML='';off.innerHTML='';cus.innerHTML='';
   list.forEach((id,i)=>act.appendChild(row((i+1)+'. '+name(id),[
-    ...editBtn(id),['▲',()=>move(i,-1),'','Nach oben'],['▼',()=>move(i,1),'','Nach unten'],['✕',()=>hide(i),'','Ausblenden']])));
+    ...editBtn(id),['up',()=>move(i,-1),'','Nach oben'],['down',()=>move(i,1),'','Nach unten'],['hide',()=>hide(i),'','Ausblenden']])));
   const o=avail().filter(id=>!list.includes(id));
-  o.forEach(id=>off.appendChild(row(name(id),[...editBtn(id),['+',()=>{list.push(id);changed();},'add','Anzeigen']])));
+  o.forEach(id=>off.appendChild(row(name(id),[...editBtn(id),['add',()=>{list.push(id);changed();},'add','Anzeigen']])));
   if(!o.length){const h=document.createElement('p');h.className='hint';h.textContent='Alle Bildschirme werden angezeigt.';off.appendChild(h);}
   let any=false;
   custom.forEach((c,i)=>{if(!c.g)return;any=true;
-    cus.appendChild(row('★ '+cname(c)+(c.unit?' ['+c.unit+']':''),[['✎',()=>edit(10+i),'','Einheit ändern'],['🗑',()=>del(i),'del','Löschen']],'MWB '+c.g+' / '+c.f));});
+    cus.appendChild(row('★ '+cname(c)+(c.unit?' ['+c.unit+']':''),[['edit',()=>edit(10+i),'','Einheit ändern'],['del',()=>del(i),'del','Löschen']],'MWB '+c.g+' / '+c.f));});
   if(!any){const h=document.createElement('p');h.className='hint';h.textContent='Keine eigenen Messwerte angelegt.';cus.appendChild(h);}
 }
 
@@ -755,6 +824,7 @@ const char SETTINGS_HTML[] PROGMEM = HEAD_HTML("Einstellungen") R"rawliteral(
 <main>
 <h2>Taster</h2>
 
+<div class="group">
 <div class="set">
   <div class="set-h"><label for="lp">Langer Druck</label><button class="info" aria-expanded="false" aria-controls="d-lp" aria-label="Info zu Langer Druck">i</button></div>
   <div class="desc" id="d-lp">So lange musst du den Knopf <b>im Codeblock-Bildschirm</b> halten, damit die Codierung zwischen 2 (102 PS) und 3 (138 PS) umgeschaltet wird. Ein Druck, der kürzer ist, zählt als kurzer Druck und schaltet zum nächsten Bildschirm.<br><br>Länger = weniger Gefahr, versehentlich umzucodieren. Bereich 1,0–10,0 s.</div>
@@ -768,31 +838,38 @@ const char SETTINGS_HTML[] PROGMEM = HEAD_HTML("Einstellungen") R"rawliteral(
   <div class="ctl"><button class="ib" data-t="dp" data-s="-0.5" aria-label="Weniger">&minus;</button><input id="dp" type="number" step="0.5" min="2" max="20" inputmode="decimal"><button class="ib" data-t="dp" data-s="0.5" aria-label="Mehr">+</button><span class="u">s</span></div>
   <div class="meta">Standard: <b id="df-dp">-</b></div>
 </div>
+</div>
 
 <h2>Spannung</h2>
 
+<div class="group">
 <div class="set">
   <div class="set-h"><label for="vo">Spannungskorrektur</label><button class="info" aria-expanded="false" aria-controls="d-vo" aria-label="Info zu Spannungskorrektur">i</button></div>
   <div class="desc" id="d-vo">Wird zur gemessenen Bordspannung addiert. So gleichst du Toleranzen von Spannungsteiler und ADC aus.<br><br><b>So geht's:</b> Bordspannung mit einem Multimeter messen (z.&nbsp;B. an der Batterie) und mit dem Wert unten vergleichen. Zeigt das Gerät 0,20 V zu wenig, trägst du <b>+0,20</b> ein, bei zu viel einen negativen Wert. Bereich −3,00 bis +3,00 V.</div>
   <div class="ctl"><button class="ib" data-t="vo" data-s="-0.05" aria-label="Weniger">&minus;</button><input id="vo" type="number" step="0.05" min="-3" max="3" inputmode="decimal"><button class="ib" data-t="vo" data-s="0.05" aria-label="Mehr">+</button><span class="u">V</span></div>
   <div class="meta">Gerät misst gerade: <b id="volt">-</b> (mit gespeicherter Korrektur) · Standard: <b id="df-vo">-</b></div>
 </div>
+</div>
 
 <h2>Verbrauch</h2>
 
+<div class="group">
 <div class="set">
   <div class="set-h"><label for="sp">Geschwindigkeitsabweichung</label><button class="info" aria-expanded="false" aria-controls="d-sp" aria-label="Info zu Geschwindigkeitsabweichung">i</button></div>
   <div class="desc" id="d-sp">Das Steuergerät kennt deine Reifengröße nicht, deshalb weicht seine Geschwindigkeit oft von der echten ab. Mit diesem Wert wird sie für die Berechnung von <b>Verbrauch und Durchschnitt</b> korrigiert. Bei <b>−1,5 %</b> wird mit 1,5 % weniger Geschwindigkeit gerechnet.<br><br><b>So geht's:</b> Bei konstanter Fahrt die Geschwindigkeit vom GPS mit dem Wert in <b>Messwerte → Block 6, Feld 1</b> vergleichen. Abweichung = (GPS ÷ Steuergerät − 1) × 100. Beispiel: Steuergerät 100 km/h, GPS 98,5 km/h ergibt −1,5 %.<br><br>Der angezeigte Wert in Block 6 bleibt unverändert. Bereich −15,0 bis +15,0 %.</div>
   <div class="ctl"><button class="ib" data-t="sp" data-s="-0.1" aria-label="Weniger">&minus;</button><input id="sp" type="number" step="0.1" min="-15" max="15" inputmode="decimal"><button class="ib" data-t="sp" data-s="0.1" aria-label="Mehr">+</button><span class="u">%</span></div>
   <div class="meta">Beispiel: 100 km/h vom Steuergerät → gerechnet <b id="spEx">-</b> · Standard: <b id="df-sp">-</b></div>
 </div>
+</div>
 
 <h2>Steuergeräte</h2>
 
+<div class="group">
 <div class="set">
   <div class="set-h"><label>Gefundene Baudraten</label><button class="info" aria-expanded="false" aria-controls="d-bd" aria-label="Info zu Baudraten">i</button></div>
   <div class="desc" id="d-bd">Jedes Steuergerät spricht mit einer festen Geschwindigkeit (Baudrate). Beim ersten Fehlerspeicher-Lesen probiert das Gerät 9600, 10400, 4800, 2400 und 1200 Baud durch – das kann bis ca. 20 s dauern. Die gefundene Baudrate wird <b>dauerhaft gespeichert</b>, danach geht es sofort.<br><br>Passt eine gespeicherte Baudrate nicht mehr (z. B. nach Tausch eines Steuergeräts), wird sie automatisch verworfen und neu gesucht. Nur zur Info, hier ist nichts einzustellen.</div>
   <div id="bauds" style="margin-top:6px"></div>
+</div>
 </div>
 
 <div class="btns">
@@ -830,7 +907,7 @@ function showBauds(b){
   const box=document.getElementById('bauds');box.innerHTML='';
   ECUS.forEach(([a,n])=>{
     const r=document.createElement('div');r.className='kv';
-    const l=document.createElement('span');l.textContent=a+' – '+n;
+    const l=document.createElement('span');l.textContent=a+' · '+n;
     const v=document.createElement('b');v.textContent=b[a]?b[a]+' Baud':'noch nicht ermittelt';
     if(!b[a])v.className='dim';
     r.appendChild(l);r.appendChild(v);box.appendChild(r);
@@ -872,6 +949,162 @@ document.getElementById('sv').onclick=async()=>{
 };
 
 load().then(()=>setTimeout(volt,1500));
+</script>
+</body>
+</html>
+)rawliteral";
+
+
+// =====================================================
+// SERVICE (Kombiinstrument, Adresse 17)
+// =====================================================
+
+const char SERVICE_HTML[] PROGMEM = HEAD_HTML("Service") R"rawliteral(
+<body>
+<header><div class="hd"><div><h1>Service</h1><div class="sub" id="sub">Kombiinstrument (17)</div></div><span class="pill" id="st">…</span></div></header>
+<main>
+<div class="btns" style="grid-template-columns:1fr;margin-top:0"><button class="btn pri" id="rd">Service-Daten lesen</button></div>
+<div class="note warn" id="msg" hidden></div>
+
+<h2>Service-Anzeige</h2>
+<div class="set">
+  <div class="svc">
+    <div><div class="lbl">Status (Kanal 2)</div><div class="big" id="due">–</div></div>
+    <button class="btn dan" id="rst" disabled>Zurücksetzen</button>
+  </div>
+  <div class="set-h" style="margin-top:10px"><label style="font-size:13px;color:var(--muted);font-weight:500">Was passiert beim Zurücksetzen?</label><button class="info" aria-expanded="false" aria-controls="d-2" aria-label="Info zum Zurücksetzen">i</button></div>
+  <div class="desc" id="d-2">Kanal 2 zeigt, ob ein Service fällig ist: <b>1 = fällig</b>, <b>0 = nicht fällig</b>. Zurücksetzen schreibt 0 in Kanal 2 – die Meldung „SERVICE“ bzw. „OEL/INSP“ verschwindet und das Intervall beginnt neu.<br><br>Auch wenn die Vorwarnung „SERVICE in XXXX km“ läuft und Kanal 2 schon 0 zeigt, kannst du zurücksetzen.<br><br>Danach <b>Zündung aus- und wieder einschalten</b>, damit das Kombiinstrument die Änderung anzeigt.</div>
+</div>
+
+<h2>Intervall</h2>
+<div class="note" style="margin:0 0 10px">Welche Kanäle es gibt, hängt vom Kombiinstrument ab. Nach dem Lesen sind nicht vorhandene Kanäle ausgegraut. Jeder Wert wird erst nach Tippen auf <b>Speichern</b> und einer Rückfrage geschrieben.</div>
+<div class="group" id="list"></div>
+
+<h2>Kanal lesen</h2>
+<div class="set">
+  <div class="set-h"><label for="fc">Beliebigen Kanal anzeigen</label><button class="info" aria-expanded="false" aria-controls="d-fc" aria-label="Info zu Kanal lesen">i</button></div>
+  <div class="desc" id="d-fc">Liest einen beliebigen Anpassungskanal (1–99) des Kombiinstruments, nur zur Anzeige. Geschrieben werden können nur die Kanäle oben.</div>
+  <div class="ctl"><input id="fc" type="number" min="1" max="99" inputmode="numeric" placeholder="Kanal"><button class="btn sv" id="fr">Lesen</button></div>
+  <div class="meta" id="fv"></div>
+</div>
+
+<div class="note">Zurücksetzen per Taste am Kombiinstrument geht auch, stellt aber immer das <b>feste Intervall</b> ein. Ein flexibles Intervall (LongLife) lässt sich nur hier bzw. per Diagnose wieder setzen.</div>
+</main>
+
+<div class="modal" id="ask" role="alertdialog" aria-modal="true" aria-labelledby="askT" hidden>
+  <div class="dlg">
+    <h3 id="askT"></h3>
+    <p id="askP"></p>
+    <div class="btns" style="margin-top:0"><button class="btn" id="askNo">Abbrechen</button><button class="btn pri" id="askYes">Ja</button></div>
+  </div>
+</div>
+<div class="modal" id="done" role="alertdialog" aria-modal="true" aria-labelledby="doneT" hidden>
+  <div class="dlg">
+    <h3 id="doneT">Bitte Zündungswechsel durchführen</h3>
+    <p id="doneP"></p>
+    <button class="btn pri" id="doneOk">Verstanden</button>
+  </div>
+</div>
+)rawliteral" NAV_HTML R"rawliteral(
+<script>
+// Kanal, Name, Einheit, Faktor für die Anzeige, Einheit der Anzeige, min, max, Schritt, Info
+const CH=[
+ [40,'Strecke seit letztem Service','× 100 km',100,'km',0,400,1,'Wie weit seit dem letzten Service gefahren wurde, in Schritten von 100 km. Wert 50 = 5.000 km. Nach dem Zurücksetzen steht hier 0.'],
+ [41,'Zeit seit letztem Service','Tage',1,'Tage',0,730,1,'Wie viele Tage seit dem letzten Service vergangen sind. Nach dem Zurücksetzen steht hier 0.'],
+ [42,'Mindeststrecke bis Service','× 1000 km',1000,'km',0,50,1,'Untergrenze der Strecke bis zum nächsten Service, in 1000 km. Wird beim flexiblen Intervall (LongLife) genutzt, z. B. 15 = 15.000 km.'],
+ [43,'Höchststrecke bis Service','× 1000 km',1000,'km',0,50,1,'Strecke bis zum nächsten Service, in 1000 km. Beim festen Intervall z. B. 15 = 15.000 km, beim flexiblen Intervall die Obergrenze, z. B. 30 = 30.000 km.'],
+ [44,'Höchstzeit bis Service','Tage',1,'Tage',0,730,1,'Zeit bis zum nächsten Service in Tagen, z. B. 365 = 1 Jahr, 730 = 2 Jahre.'],
+ [45,'Ölqualität / Intervallart','',0,'',0,9,1,'Legt fest, ob das Kombiinstrument ein festes oder ein flexibles Intervall (LongLife) rechnet. Üblich: <b>1 = festes Intervall</b> (normales Öl), <b>2 = flexibel / LongLife</b>. Flexibel nur mit passendem LongLife-Öl und Motor ab MJ 1999.']
+];
+const ALL=[2].concat(CH.map(c=>c[0]));
+const st=document.getElementById('st'),msg=document.getElementById('msg'),list=document.getElementById('list');
+const de=n=>Number(n).toLocaleString('de-DE');
+let seq=-1,wait=null,vals={};
+
+function info(b){b.onclick=()=>{const d=document.getElementById(b.getAttribute('aria-controls'));const o=!d.classList.contains('open');d.classList.toggle('open',o);b.setAttribute('aria-expanded',o);};}
+
+CH.forEach(([c,n,u,f,fu,mi,ma,sp,inf])=>{
+  const d=document.createElement('div');d.className='set';d.id='s'+c;
+  d.innerHTML='<div class="set-h"><label for="i'+c+'">'+n+' <span style="color:var(--faint);font-weight:500">· Kanal '+c+'</span></label><button class="info" aria-expanded="false" aria-controls="d'+c+'" aria-label="Info">i</button></div>'+
+   '<div class="desc" id="d'+c+'">'+inf+'</div>'+
+   '<div class="ctl"><button class="ib" data-c="'+c+'" data-s="-'+sp+'" aria-label="Weniger">&minus;</button><input id="i'+c+'" type="number" min="'+mi+'" max="'+ma+'" step="'+sp+'" inputmode="numeric" disabled><button class="ib" data-c="'+c+'" data-s="'+sp+'" aria-label="Mehr">+</button><button class="btn sv" id="w'+c+'" disabled>Speichern</button></div>'+
+   '<div class="meta" id="m'+c+'">Noch nicht gelesen</div>';
+  list.appendChild(d);
+});
+document.querySelectorAll('.info').forEach(info);
+
+function conv(c,v){const d=CH.find(x=>x[0]==c);if(!d||isNaN(v))return '';
+  if(c==45)return v==1?'festes Intervall':v==2?'flexibel (LongLife)':'Wert '+v;
+  return d[3]>1?'= '+de(v*d[3])+' '+d[4]:v+' '+d[4];}
+function meta(c){const i=document.getElementById('i'+c),v=parseInt(i.value),o=vals[c];
+  let t=o===undefined?'Noch nicht gelesen':o===null?'In diesem Kombiinstrument nicht vorhanden':'Gespeichert: <b>'+o+'</b> '+(conv(c,o)?'('+conv(c,o)+')':'');
+  if(o!=null&&!isNaN(v)&&v!==o)t+=' · Neu: <b>'+v+'</b> '+(conv(c,v)?'('+conv(c,v)+')':'');
+  document.getElementById('m'+c).innerHTML=t;
+  document.getElementById('w'+c).disabled=!(o!=null&&!isNaN(v)&&v!==o);}
+
+document.querySelectorAll('.ctl .ib[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c,i=document.getElementById('i'+c);if(i.disabled)return;
+  let v=(parseInt(i.value)||0)+parseInt(b.dataset.s);v=Math.min(+i.max,Math.max(+i.min,v));i.value=v;meta(c);});
+CH.forEach(([c])=>{document.getElementById('i'+c).oninput=()=>meta(c);
+  document.getElementById('w'+c).onclick=()=>{const v=parseInt(document.getElementById('i'+c).value),d=CH.find(x=>x[0]==c);
+    ask(d[1]+' speichern?','Kanal '+c+' wird von '+vals[c]+' auf '+v+(conv(c,v)?' ('+conv(c,v)+')':'')+' geändert.',()=>write(c,v));};});
+
+function ask(t,p,yes){document.getElementById('askT').textContent=t;document.getElementById('askP').textContent=p;
+  const m=document.getElementById('ask');m.hidden=false;
+  document.getElementById('askNo').onclick=()=>m.hidden=true;
+  document.getElementById('askYes').onclick=()=>{m.hidden=true;yes();};}
+document.getElementById('doneOk').onclick=()=>document.getElementById('done').hidden=true;
+
+function busy(b){document.querySelectorAll('#rd,#fr,#rst,.sv').forEach(x=>{if(b)x.dataset.was=x.disabled,x.disabled=true;});document.getElementById('rd').disabled=b;document.getElementById('fr').disabled=b;}
+
+async function post(u){try{const r=await fetch(u,{method:'POST'});const d=await r.json().catch(()=>({}));
+  if(r.status==409){show('Gerät ist gerade beschäftigt, bitte kurz warten.');return false;}
+  if(!d.accepted){show(d.error||'Abgelehnt');return false;}return true;}catch(e){show('ESP offline');return false;}}
+function show(t){msg.hidden=!t;msg.textContent=t||'';}
+
+async function read(chs,kind){show('');wait=kind;st.textContent='Liest…';st.className='pill run';busy(true);
+  if(!await post('/api/adapt/read?ch='+chs.join(','))){wait=null;busy(false);render(last);}}
+async function write(c,v){show('');wait='w'+c;st.textContent='Speichert…';st.className='pill run';busy(true);
+  if(!await post('/api/adapt/write?ch='+c+'&v='+v)){wait=null;busy(false);render(last);}}
+
+document.getElementById('rd').onclick=()=>read(ALL,'all');
+document.getElementById('fr').onclick=()=>{const c=parseInt(document.getElementById('fc').value);if(!(c>=1&&c<=99)){show('Kanal 1–99 eingeben');return;}read([c],'f'+c);};
+document.getElementById('rst').onclick=()=>ask('Service zurücksetzen?','Kanal 2 wird auf 0 gesetzt. Die Service-Meldung verschwindet und das Intervall beginnt neu.',()=>write(2,0));
+
+let last=null;
+function render(d){if(!d)return;d=Object.assign({},d,{running:d.running||!!wait});
+  const sub=document.getElementById('sub');sub.textContent=d.ident?'17 · '+d.ident:'Kombiinstrument (17)';
+  (d.ch||[]).forEach(x=>{vals[x.c]=x.ok?x.v:null;});
+  const due=document.getElementById('due'),rst=document.getElementById('rst');
+  if(vals[2]===undefined){due.textContent='–';due.className='big';}
+  else if(vals[2]===null){due.textContent='Kanal 2 nicht vorhanden';due.className='big';}
+  else{due.textContent=vals[2]?'Service fällig':'Nicht fällig';due.className='big '+(vals[2]?'due':'okk');}
+  rst.disabled=d.running||d.diagOff||vals[2]===undefined||vals[2]===null;
+  CH.forEach(([c])=>{const i=document.getElementById('i'+c),o=vals[c];
+    document.getElementById('s'+c).classList.toggle('na',o===null);
+    i.disabled=d.running||o==null;
+    if(o!=null&&(document.activeElement!==i)&&(i.value===''||i.dataset.base!=String(o))){i.value=o;i.dataset.base=o;}
+    meta(c);});
+  if(d.running){st.textContent='Liest…';st.className='pill run';}
+  else if(d.diagOff){st.textContent='Diagnose aus';st.className='pill err';}
+  else if(d.err&&d.status){st.textContent='Fehler';st.className='pill err';}
+  else if(d.status){st.textContent='Bereit';st.className='pill ok';}
+  else{st.textContent='Nicht gelesen';st.className='pill';}
+  document.getElementById('rd').disabled=d.running;document.getElementById('fr').disabled=d.running;
+}
+
+async function poll(){
+  try{const d=await (await fetch('/api/adapt',{cache:'no-store'})).json();last=d;
+    if(wait&&!d.running&&d.seq!==seq&&seq>=0){
+      const w=wait;wait=null;
+      if(d.err)show(d.status);
+      else if(w.startsWith('w')){const c=+w.slice(1);document.getElementById('doneP').textContent=d.status+'. Zündung aus- und wieder einschalten, damit das Kombiinstrument die Änderung übernimmt.';document.getElementById('done').hidden=false;const i=document.getElementById('i'+c);if(i)i.dataset.base='';}
+      else if(w.startsWith('f')){const c=+w.slice(1),x=(d.ch||[]).find(y=>y.c==c);document.getElementById('fv').innerHTML=x?(x.ok?'Kanal '+c+': <b>'+x.v+'</b>':'Kanal '+c+' gibt es nicht'):'';}
+    }
+    seq=d.seq;render(d);
+  }catch(e){st.textContent='ESP offline';st.className='pill err';}
+  setTimeout(poll,wait?400:1500);
+}
+poll();
 </script>
 </body>
 </html>

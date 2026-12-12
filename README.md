@@ -52,12 +52,13 @@ Der CodeBlockSwitchT4 steckt in der OBD-Buchse, spricht über die K-Line mit dem
 | | |
 |---|---|
 | 📟 **OLED-Anzeige** | Bordspannung, Ladedruck, aktueller Verbrauch, Fahrt-Durchschnitt und beliebig viele eigene Messwerte, per Taster durchschalten |
-| 📱 **WebApp** | Alle ausgewählten Werte live auf dem Handy, dazu Messwerteblöcke, Fehlerspeicher, OLED-Konfiguration und Einstellungen |
+| 📱 **WebApp** | Alle ausgewählten Werte live auf dem Handy, dazu Messwerteblöcke, Fehlerspeicher, Service, OLED-Konfiguration und Einstellungen |
 | 🧩 **Voll modular** | Jedes Feld aus jedem Messwerteblock (1–255) lässt sich als eigener Wert auf OLED und Handy legen |
 | ⚡ **Codeblock 2 ↔ 3** | 102 PS ↔ 138 PS per langem Tastendruck oder in der WebApp, der WSC bleibt erhalten – **nur mit angepasster Motorsoftware** |
 | 🔧 **Fehlerspeicher** | Lesen und Löschen mit Klartext, Ursache und Auswirkung; beim Start automatischer Check (`! n FSP`) |
 | 🚐 **Alle Steuergeräte** | Fehlerspeicher auch von Bremse, Climatronic, Airbag, Kombiinstrument und Gateway – alles über die K-Line |
 | ⛽ **Verbrauch** | Aktueller Verbrauch in L/100 km und Fahrt-Durchschnitt, aus dem L/h-Wert des Steuergeräts und der Geschwindigkeit, mit einstellbarer Geschwindigkeitsabweichung |
+| 🛠️ **Service** | Service-Intervall im Kombiinstrument lesen, ändern und zurücksetzen – ohne Tester |
 | 🔌 **Diagnose aus** | K-Line auf Knopfdruck freigeben, z. B. für VCDS, ohne das Gerät abzuziehen |
 | 💾 **Alles gespeichert** | Bildschirme, Einheiten, eigene Werte und Einstellungen bleiben nach dem Ausschalten erhalten |
 
@@ -282,6 +283,30 @@ Oben das **Steuergerät** wählen, dann dessen Fehlerspeicher lesen und löschen
 
 </td>
 </tr>
+<tr>
+<td><img src="images/webapp_service.jpg" width="200" alt="Service"></td>
+<td>
+
+**Service**
+
+Liest das Service-Intervall aus dem **Kombiinstrument (Adresse 17)** über die Anpassung. Oben steht, ob ein Service fällig ist; **„Zurücksetzen“** löscht die Meldung und startet das Intervall neu. Darunter lassen sich die Intervall-Kanäle ändern, jeweils mit **ⓘ**-Erklärung und Rückfrage vor dem Speichern:
+
+| Kanal | Bedeutung | Einheit |
+|---|---|---|
+| 2 | Service fällig (1) / nicht fällig (0) – Zurücksetzen schreibt 0 | – |
+| 40 | Strecke seit letztem Service | 100 km |
+| 41 | Zeit seit letztem Service | Tage |
+| 42 | Mindeststrecke bis Service (flexibles Intervall) | 1000 km |
+| 43 | Strecke bzw. Höchststrecke bis Service | 1000 km |
+| 44 | Höchstzeit bis Service | Tage |
+| 45 | Ölqualität: 1 = festes Intervall, 2 = flexibel (LongLife) | – |
+
+Welche Kanäle es gibt, hängt vom Kombiinstrument ab – nicht vorhandene werden nach dem Lesen ausgegraut. Andere Kanäle lassen sich nur lesen. Nach einer Änderung **Zündung aus- und wieder einschalten**.
+
+Der Reset per Taste am Kombiinstrument stellt immer das feste Intervall ein; ein flexibles Intervall lässt sich nur per Diagnose setzen.
+
+</td>
+</tr>
 </table>
 
 <sub>Screenshots mit Beispielwerten.</sub>
@@ -354,6 +379,9 @@ Alle Steuergeräte des T4 hängen an der K-Line (OBD Pin 7) und sprechen KW1281.
 | `0x07` | Fehlerspeicher lesen → Antwort `0xFC` |
 | `0x05` | Fehlerspeicher löschen |
 | `0x10` | Codierung schreiben (Codeblock), danach wird zur Kontrolle zurückgelesen |
+| `0x21` | Anpassungskanal lesen → Antwort `0xE6` |
+| `0x22` | Anpassungswert testen → Antwort `0xE6` |
+| `0x2A` | Anpassungswert speichern (mit dem WSC des Steuergeräts), danach Kontroll-Lesen |
 
 ### Woher die Werte kommen
 
@@ -401,6 +429,9 @@ Der aktuelle Verbrauch wird über 35 Werte geglättet und unter 10 km/h als 0,0 
 | POST | `/api/settings/save?lp=&dp=&vo=` | Einstellungen speichern |
 | POST | `/api/codeblock?to=2\|3` | Codeblock schreiben |
 | POST | `/api/codeblock/ack` | Meldung „Zündungswechsel“ bestätigen |
+| GET | `/api/adapt` | Service-/Anpassungswerte des Kombiinstruments |
+| POST | `/api/adapt/read?ch=2,40,41` | Anpassungskanäle lesen |
+| POST | `/api/adapt/write?ch=&v=` | Anpassungswert speichern (nur Kanäle 2, 40–45) |
 
 ---
 
@@ -433,4 +464,5 @@ Zum Testen ohne Fahrzeug: `#define TESTBENCH_MODE 1`.
 - Leistungsänderungen können Betriebserlaubnis, Versicherung und Garantie betreffen.
 - OBD-Pin 16 führt Dauerplus: Gerät bei längerer Standzeit abziehen.
 - Fehlerspeicher löschen beseitigt nicht die Ursache.
+- Service zurücksetzen ersetzt nicht den Service. Ein flexibles Intervall (Kanal 45 = 2) nur mit passendem LongLife-Öl einstellen.
 - Nutzung auf eigene Verantwortung.

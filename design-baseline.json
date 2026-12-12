@@ -1,0 +1,28 @@
+{
+  "tool": "mobile-redesign-app",
+  "version": 1,
+  "date": "2026-12-10",
+  "mode": "preserve",
+  "designScore": "B",
+  "slopScore": "A-",
+  "categories": {
+    "navigation": "B", "anatomy": "A", "typography": "A", "color": "A", "surfaces": "A",
+    "states": "A", "interaction": "A", "forms": "A-", "performance": "A", "copy": "A"
+  },
+  "findings": [
+    {"id": "FINDING-001", "impact": "high", "category": "navigation", "tell": 24, "summary": "6 Tabs inkl. Einstellungen-Tab", "status": "accepted", "note": "Bewusst so gewollt (Entscheidung 2026-12-10)"},
+    {"id": "FINDING-002", "impact": "medium", "category": "surfaces", "tell": 21, "summary": "Einstellungen: jede Einstellung eigene Karte", "status": "fixed"},
+    {"id": "FINDING-003", "impact": "medium", "category": "surfaces", "tell": 3, "summary": "OLED-Listen als einzelne Kästen", "status": "fixed"},
+    {"id": "FINDING-004", "impact": "medium", "category": "interaction", "tell": 19, "summary": "Icon-Tasten 36 px, Info-Knopf 26 px", "status": "fixed"},
+    {"id": "FINDING-005", "impact": "medium", "category": "interaction", "tell": 35, "summary": "Kein Druck-Feedback auf Tasten", "status": "fixed"},
+    {"id": "FINDING-006", "impact": "medium", "category": "states", "tell": 37, "summary": "Live/Messwerte ohne Ladezustand", "status": "fixed"},
+    {"id": "FINDING-007", "impact": "medium", "category": "copy", "tell": 32, "summary": "alert() für Erfolgsmeldung in Messwerte", "status": "fixed"},
+    {"id": "FINDING-008", "impact": "medium", "category": "color", "tell": 1, "summary": "Zeichen/Emoji als Icons auf der OLED-Seite", "status": "fixed"},
+    {"id": "FINDING-009", "impact": "medium", "category": "color", "tell": 6, "summary": "Graustufen direkt im CSS statt Token", "status": "fixed"},
+    {"id": "FINDING-010", "impact": "polish", "category": "states", "summary": "Fehler: 'Kein Fehler erkannt' doppelt", "status": "fixed"},
+    {"id": "FINDING-011", "impact": "polish", "category": "copy", "summary": "Gedankenstrich als Trenner in Bezeichnungen", "status": "fixed"},
+    {"id": "FINDING-012", "impact": "polish", "category": "surfaces", "summary": "Radien uneinheitlich (6/9/10/12/16)", "status": "fixed"},
+    {"id": "FINDING-013", "impact": "polish", "category": "forms", "summary": "Einheit ändern über natives prompt()", "status": "open"}
+  ],
+  "unverified": ["echtes iPhone/Android", "Schriftgröße 130 %", "helles Design (bewusst nur dunkel)"]
+}

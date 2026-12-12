@@ -3,9 +3,17 @@
 // OBD-Anzeige mit WebApp für den VW T4 TDI (KWP1281)
 // https://github.com/HLukas1/CodeBlockSwitchT4
 //
-// Version: 2.1.0   Stand: 16.11.2026
+// Version: 2.2.0   Stand: 12.12.2026
 //
 // Änderungen
+// 2.2.0  - Service-Intervall im Kombiinstrument (Adresse 17)
+//          lesen, ändern und zurücksetzen (Anpassung)
+//        - WebApp neu gestaltet, Großanzeige "Am Gerät" und
+//          Codeblock-Umschalter auf der Live-Seite
+//        - Seiten werden nicht mehr vom Browser gecacht
+// 2.1.1  - Verbindung zum MSG bleibt beim Codeblock-Bildschirm
+//          bestehen (bei hoher Drehzahl war danach kein neuer
+//          Diagnoseeinstieg möglich)
 // 2.1.0  - Fehlerspeicher für alle Steuergeräte (01, 03, 08,
 //          15, 17, 19), Baudrate wird automatisch gefunden
 //          und dauerhaft gespeichert
@@ -28,7 +36,7 @@
 // Neue Version: FW_VERSION erhöhen und oben eintragen.
 // =====================================================
 
-#define FW_VERSION "2.1.0"
+#define FW_VERSION "2.2.0"
 
 #include <Arduino.h>
 #include <Wire.h>
@@ -157,6 +165,11 @@ uint32_t lastEcuRequest = 0;
 // Fehlerspeicher: Ziel der nächsten Anfrage / Steuergerät der Fehlerliste
 uint8_t pendingFaultAddress = MSG_ADDRESS;
 uint8_t faultDataAddress = MSG_ADDRESS;
+
+// Codierung/WSC des zuletzt verbundenen Steuergeräts
+// (für das Speichern von Anpassungswerten)
+uint16_t ecuCoding = 0;
+uint32_t ecuWsc = 0;
 
 // Anderes Steuergerät als der Motor ist in der WebApp gewählt
 // und die Seite ist offen -> Motor-Livewerte pausieren
@@ -1221,6 +1234,10 @@ bool parseCodingBlock(
 
   uint16_t codingRaw =
     ((uint16_t)pp0 << 8) | (uint16_t)pp1;
+
+  ecuCoding = codingRaw >> 1;
+  ecuWsc =
+    ((uint32_t)(pp1 & 0x01) << 16) | ((uint32_t)pp2 << 8) | (uint32_t)pp3;
 
   // Codeblock-Logik braucht nur die Codierung des Motors
   if (kwpAddress != MSG_ADDRESS) {
@@ -3000,10 +3017,8 @@ void enterCodeblockMode() {
   Serial.print("Aktueller Codeblock: ");
   Serial.println(currentCodeblock);
 
-  // Verbindung nicht offen halten.
-  // changeCodeblock() verbindet bei Bedarf neu.
-  disconnectMSG();
-
+  // Verbindung offen lassen (Keep-Alive läuft weiter): Bei hoher
+  // Drehzahl lässt das MSG keinen neuen Diagnoseeinstieg zu.
   oledShowCodeblock();
 }
 // =====================================================
@@ -3320,11 +3335,6 @@ void handleButton() {
     // KURZER DRUCK
     // ===================================================
     Serial.println("KURZER DRUCK");
-
-    // Codeblock verlassen -> offene Verbindung beenden
-    if (displayMode == MODE_CODEBLOCK && kwpConnected) {
-      disconnectMSG();
-    }
 
     // Nächster Bildschirm aus der Liste
     screenIndex = (screenIndex + 1) % screenCount;
@@ -3792,9 +3802,16 @@ void processFaultRequest() {
 // WEB-HANDLER
 // =====================================================
 
+// HTML-Seiten nie aus dem Browser-Cache nehmen, sonst zeigt
+// das Handy nach einem Update noch die alte Oberfläche
+void sendHtmlPage(const char *html) {
+  server.sendHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+  server.send(200, "text/html; charset=utf-8", html);
+}
+
 void handleRoot() {
   lastWebRequest = millis();
-  server.send(200, "text/html; charset=utf-8", INDEX_HTML);
+  sendHtmlPage(INDEX_HTML);
 }
 
 // Gemeinsames Stylesheet aller Seiten
@@ -3996,7 +4013,7 @@ void loadSettings() {
 
 void handleSettingsPage() {
   lastWebRequest = millis();
-  server.send(200, "text/html; charset=utf-8", SETTINGS_HTML);
+  sendHtmlPage(SETTINGS_HTML);
 }
 
 void handleApiSettings() {
@@ -4077,7 +4094,7 @@ void handleApiSettingsSave() {
 
 void handleMwbPage() {
   lastWebRequest = millis();
-  server.send(200, "text/html; charset=utf-8", MWB_HTML);
+  sendHtmlPage(MWB_HTML);
 }
 
 // Steuergerät aus ?addr=15 (Hex wie in VCDS), sonst Motor
@@ -4182,6 +4199,408 @@ void handleApiMwb() {
 
 
 // =====================================================
+// ANPASSUNG (KWP1281)
+//
+// Lesen:     04 ZZ 21 KK 03
+// Testen:    06 ZZ 22 KK HH LL 03
+// Speichern: 09 ZZ 2A KK HH LL W1 W2 W3 03
+// Antwort:   06 ZZ E6 KK HH LL 03
+// Kanal nicht vorhanden -> No-Acknowledge (0A)
+//
+// Verwendet für das Service-Intervall im Kombiinstrument.
+// =====================================================
+
+const uint8_t KOMBI_ADDRESS = 0x17;
+const uint8_t ADAPT_MAX = 12;
+
+enum AdaptRequestType {
+  ADAPT_REQUEST_NONE,
+  ADAPT_REQUEST_READ,
+  ADAPT_REQUEST_WRITE
+};
+
+struct AdaptEntry {
+  uint8_t channel;
+  bool supported;
+  uint16_t value;
+};
+
+volatile AdaptRequestType pendingAdaptRequest = ADAPT_REQUEST_NONE;
+bool adaptRunning = false;
+uint8_t adaptReqChannels[ADAPT_MAX];
+uint8_t adaptReqCount = 0;
+uint8_t adaptWriteChannel = 0;
+uint16_t adaptWriteValue = 0;
+
+AdaptEntry adaptData[ADAPT_MAX];
+uint8_t adaptCount = 0;
+uint16_t adaptSeq = 0;        // zählt hoch, wenn ein Vorgang fertig ist
+bool adaptError = false;
+String adaptStatus = "";
+String adaptIdent = "";
+uint32_t lastServicePageRequest = 0;
+
+bool adaptNak = false;        // SG hat den Kanal abgelehnt
+
+// Nur diese Kanäle dürfen geschrieben werden, mit Grenzen
+struct AdaptLimit {
+  uint8_t channel;
+  uint16_t minValue;
+  uint16_t maxValue;
+};
+
+const AdaptLimit ADAPT_WRITABLE[] = {
+  {2, 0, 0},        // Service zurücksetzen (nur 0)
+  {40, 0, 400},     // Strecke seit Service (x100 km)
+  {41, 0, 730},     // Zeit seit Service (Tage)
+  {42, 0, 50},      // Untergrenze Strecke (x1000 km)
+  {43, 0, 50},      // Obergrenze Strecke (x1000 km)
+  {44, 0, 730},     // Obergrenze Zeit (Tage)
+  {45, 0, 9}        // Ölqualität
+};
+
+// Index in ADAPT_WRITABLE oder -1
+int adaptLimitIndex(long channel) {
+  for (uint8_t i = 0; i < sizeof(ADAPT_WRITABLE) / sizeof(ADAPT_WRITABLE[0]); i++) {
+    if (ADAPT_WRITABLE[i].channel == channel) return i;
+  }
+  return -1;
+}
+
+bool servicePageActive() {
+  return lastServicePageRequest != 0 &&
+         (millis() - lastServicePageRequest) < 3000;
+}
+
+// Sendet eine Anpassungs-Anfrage und wertet E6 aus
+bool kwpAdaptExchange(
+  const uint8_t *request,
+  uint16_t size,
+  uint8_t channel,
+  uint16_t &value) {
+  adaptNak = false;
+
+  if (!kwpSendBlock(request, size)) return false;
+
+  uint8_t response[64];
+  uint16_t responseSize = 0;
+
+  if (!kwpReceiveBlock(response, sizeof(response), responseSize)) {
+    return false;
+  }
+
+  uint8_t title = response[2];
+
+  if (title == 0xE6 && responseSize >= 7) {
+    if (response[3] != channel) {
+      Serial.println("FEHLER: Anpassung, falscher Kanal in Antwort.");
+      return false;
+    }
+    value = ((uint16_t)response[4] << 8) | response[5];
+    return true;
+  }
+
+  if (title == 0x0A) {
+    adaptNak = true;
+    return false;
+  }
+
+  if (title == 0x06) {
+    kwpConnected = false;
+    return false;
+  }
+
+  Serial.print("FEHLER: Anpassung, unerwarteter Blocktitel 0x");
+  printHex(title);
+  Serial.println();
+  return false;
+}
+
+bool readAdaptation(uint8_t channel, uint16_t &value) {
+#if TESTBENCH_MODE
+  value = (channel == 2) ? 1 : channel * 3;
+  return true;
+#endif
+  uint8_t block[5] = {0x04, blockCounter, 0x21, channel, 0x03};
+  bool ok = kwpAdaptExchange(block, sizeof(block), channel, value);
+
+  Serial.print("Anpassung Kanal ");
+  Serial.print(channel);
+  if (ok) {
+    Serial.print(": ");
+    Serial.println(value);
+  } else {
+    Serial.println(adaptNak ? ": nicht vorhanden" : ": Fehler");
+  }
+  return ok;
+}
+
+bool testAdaptation(uint8_t channel, uint16_t value, uint16_t &answer) {
+#if TESTBENCH_MODE
+  answer = value;
+  return true;
+#endif
+  uint8_t block[7] = {
+    0x06, blockCounter, 0x22, channel,
+    (uint8_t)(value >> 8), (uint8_t)(value & 0xFF), 0x03
+  };
+  return kwpAdaptExchange(block, sizeof(block), channel, answer);
+}
+
+bool saveAdaptation(uint8_t channel, uint16_t value, uint16_t &answer) {
+#if TESTBENCH_MODE
+  answer = value;
+  return true;
+#endif
+  // Werkstattcode des Steuergeräts selbst übernehmen
+  uint8_t block[10] = {
+    0x09, blockCounter, 0x2A, channel,
+    (uint8_t)(value >> 8), (uint8_t)(value & 0xFF),
+    (uint8_t)((ecuWsc >> 16) & 0xFF),
+    (uint8_t)((ecuWsc >> 8) & 0xFF),
+    (uint8_t)(ecuWsc & 0xFF),
+    0x03
+  };
+
+  Serial.print("Anpassung speichern: Kanal ");
+  Serial.print(channel);
+  Serial.print(" = ");
+  Serial.println(value);
+
+  return kwpAdaptExchange(block, sizeof(block), channel, answer);
+}
+
+void storeAdaptValue(uint8_t channel, bool supported, uint16_t value) {
+  for (uint8_t i = 0; i < adaptCount; i++) {
+    if (adaptData[i].channel == channel) {
+      adaptData[i].supported = supported;
+      adaptData[i].value = value;
+      return;
+    }
+  }
+  if (adaptCount < ADAPT_MAX) {
+    adaptData[adaptCount++] = {channel, supported, value};
+  }
+}
+
+void processAdaptRequest() {
+  if (pendingAdaptRequest == ADAPT_REQUEST_NONE) return;
+
+  AdaptRequestType request = pendingAdaptRequest;
+  pendingAdaptRequest = ADAPT_REQUEST_NONE;
+
+  if (diagDisabled) {
+    adaptError = true;
+    adaptStatus = "Diagnose aus (am Gerät 5 s drücken)";
+    adaptSeq++;
+    return;
+  }
+
+  adaptRunning = true;
+  adaptError = false;
+  kwpLinkError = false;
+
+  bool result = false;
+
+  if (connectECU(KOMBI_ADDRESS)) {
+    adaptIdent = ecuIdentText;
+
+    if (request == ADAPT_REQUEST_READ) {
+      uint8_t found = 0;
+
+      for (uint8_t i = 0; i < adaptReqCount; i++) {
+        uint16_t value = 0;
+        bool ok = readAdaptation(adaptReqChannels[i], value);
+
+        if (!ok && !adaptNak) break;   // Leitungsfehler
+
+        storeAdaptValue(adaptReqChannels[i], ok, value);
+        if (ok) found++;
+
+        if (i == adaptReqCount - 1) result = true;
+      }
+
+      if (adaptReqCount == 0) result = true;
+
+      adaptStatus = result
+                      ? String(found) + " von " + String(adaptReqCount) +
+                          " Kanälen gelesen"
+                      : "Lesen fehlgeschlagen";
+    } else {
+      uint8_t ch = adaptWriteChannel;
+      uint16_t value = adaptWriteValue;
+      uint16_t current = 0;
+      uint16_t answer = 0;
+
+      if (!readAdaptation(ch, current)) {
+        adaptStatus = adaptNak
+                        ? "Kanal " + String(ch) + " gibt es in diesem Kombiinstrument nicht"
+                        : "Kanal " + String(ch) + " konnte nicht gelesen werden";
+        if (adaptNak) storeAdaptValue(ch, false, 0);
+      } else if (!testAdaptation(ch, value, answer)) {
+        adaptStatus = adaptNak
+                        ? "Wert " + String(value) + " wurde vom Kombiinstrument abgelehnt"
+                        : "Testen fehlgeschlagen";
+      } else if (!saveAdaptation(ch, value, answer)) {
+        adaptStatus = adaptNak
+                        ? "Speichern wurde vom Kombiinstrument abgelehnt"
+                        : "Speichern fehlgeschlagen";
+      } else {
+        // Zur Kontrolle zurücklesen
+        uint16_t check = answer;
+        readAdaptation(ch, check);
+        storeAdaptValue(ch, true, check);
+
+        // Nach dem Zurücksetzen ändern sich auch Strecke/Zeit
+        // seit Service -> bekannte Kanäle neu lesen
+        if (ch == 2) {
+          for (uint8_t i = 0; i < adaptCount; i++) {
+            if (adaptData[i].channel == 2 || !adaptData[i].supported) continue;
+            uint16_t v = 0;
+            if (readAdaptation(adaptData[i].channel, v)) adaptData[i].value = v;
+            else if (!adaptNak) break;
+          }
+        }
+
+        result = true;
+        adaptStatus = (ch == 2)
+                        ? "Service zurückgesetzt"
+                        : "Kanal " + String(ch) + " gespeichert: " + String(check);
+      }
+    }
+  } else {
+    adaptStatus = "Kombiinstrument nicht erreichbar";
+  }
+
+  // Nur bei echtem Leitungsfehler trennen
+  if (kwpConnected && kwpLinkError) {
+    stopKLine(false);
+    kwpConnected = false;
+    lastConnectAttempt = millis();
+  }
+
+  adaptError = !result;
+  adaptRunning = false;
+  adaptSeq++;
+  lastMeasurementTime = millis();
+}
+
+// ----- Web -----
+
+void handleServicePage() {
+  lastWebRequest = millis();
+  lastServicePageRequest = millis();
+  touchWebEcu(KOMBI_ADDRESS);
+  sendHtmlPage(SERVICE_HTML);
+}
+
+bool adaptBusy() {
+  return adaptRunning || pendingAdaptRequest != ADAPT_REQUEST_NONE ||
+         faultRequestRunning || pendingFaultRequest != FAULT_REQUEST_NONE;
+}
+
+void handleApiAdapt() {
+  lastWebRequest = millis();
+  lastServicePageRequest = millis();
+  touchWebEcu(KOMBI_ADDRESS);
+
+  String json = "{\"running\":";
+  json += (adaptRunning || pendingAdaptRequest != ADAPT_REQUEST_NONE) ? "true" : "false";
+  json += ",\"seq\":";
+  json += adaptSeq;
+  json += ",\"err\":";
+  json += adaptError ? "true" : "false";
+  json += ",\"diagOff\":";
+  json += diagDisabled ? "true" : "false";
+  json += ",\"status\":\"";
+  json += jsonEscape(adaptStatus);
+  json += "\",\"ident\":\"";
+  json += jsonEscape(adaptIdent);
+  json += "\",\"ch\":[";
+
+  for (uint8_t i = 0; i < adaptCount; i++) {
+    if (i) json += ",";
+    json += "{\"c\":";
+    json += adaptData[i].channel;
+    json += ",\"ok\":";
+    json += adaptData[i].supported ? "true" : "false";
+    json += ",\"v\":";
+    json += adaptData[i].value;
+    json += "}";
+  }
+
+  json += "]}";
+  server.send(200, "application/json", json);
+}
+
+void handleApiAdaptRead() {
+  lastWebRequest = millis();
+  lastServicePageRequest = millis();
+  touchWebEcu(KOMBI_ADDRESS);
+
+  if (adaptBusy()) {
+    server.send(409, "application/json", "{\"accepted\":false}");
+    return;
+  }
+
+  // ch=2,40,41 ...
+  String list = server.arg("ch");
+  adaptReqCount = 0;
+  int start = 0;
+
+  while (start < (int)list.length() && adaptReqCount < ADAPT_MAX) {
+    int comma = list.indexOf(',', start);
+    if (comma < 0) comma = list.length();
+    long ch = list.substring(start, comma).toInt();
+    if (ch >= 1 && ch <= 255) adaptReqChannels[adaptReqCount++] = (uint8_t)ch;
+    start = comma + 1;
+  }
+
+  if (adaptReqCount == 0) {
+    server.send(400, "application/json", "{\"accepted\":false,\"error\":\"Kein Kanal\"}");
+    return;
+  }
+
+  adaptStatus = "Kombiinstrument wird gelesen...";
+  pendingAdaptRequest = ADAPT_REQUEST_READ;
+  server.send(202, "application/json", "{\"accepted\":true}");
+}
+
+void handleApiAdaptWrite() {
+  lastWebRequest = millis();
+  lastServicePageRequest = millis();
+  touchWebEcu(KOMBI_ADDRESS);
+
+  if (adaptBusy()) {
+    server.send(409, "application/json", "{\"accepted\":false}");
+    return;
+  }
+
+  long ch = server.arg("ch").toInt();
+  long value = server.arg("v").toInt();
+  int li = adaptLimitIndex(ch);
+
+  if (li < 0 || !server.hasArg("v")) {
+    server.send(400, "application/json",
+                "{\"accepted\":false,\"error\":\"Kanal darf nicht geschrieben werden\"}");
+    return;
+  }
+
+  if (value < ADAPT_WRITABLE[li].minValue || value > ADAPT_WRITABLE[li].maxValue) {
+    server.send(400, "application/json",
+                "{\"accepted\":false,\"error\":\"Wert außerhalb des erlaubten Bereichs\"}");
+    return;
+  }
+
+  adaptWriteChannel = (uint8_t)ch;
+  adaptWriteValue = (uint16_t)value;
+  adaptStatus = "Wird gespeichert...";
+  pendingAdaptRequest = ADAPT_REQUEST_WRITE;
+  server.send(202, "application/json", "{\"accepted\":true}");
+}
+
+
+// =====================================================
 // FEHLERSPEICHER-HANDLER
 // =====================================================
 
@@ -4195,7 +4614,7 @@ bool faultPageActive() {
 void handleFaultPage() {
   lastWebRequest = millis();
   lastFaultPageRequest = millis();
-  server.send(200, "text/html; charset=utf-8", FAULT_HTML);
+  sendHtmlPage(FAULT_HTML);
 }
 
 void handleApiFaultRead() {
@@ -4312,7 +4731,7 @@ void sanitizeLabel(String n, char *out) {
 
 void handleOledPage() {
   lastWebRequest = millis();
-  server.send(200, "text/html; charset=utf-8", OLED_HTML);
+  sendHtmlPage(OLED_HTML);
 }
 
 void handleApiOled() {
@@ -4681,6 +5100,10 @@ void setup() {
   server.on("/api/oled/unit", HTTP_POST, handleApiOledUnit);
 
   server.on("/settings", HTTP_GET, handleSettingsPage);
+  server.on("/service", HTTP_GET, handleServicePage);
+  server.on("/api/adapt", HTTP_GET, handleApiAdapt);
+  server.on("/api/adapt/read", HTTP_POST, handleApiAdaptRead);
+  server.on("/api/adapt/write", HTTP_POST, handleApiAdaptWrite);
   server.on("/api/settings", HTTP_GET, handleApiSettings);
   server.on("/api/settings/save", HTTP_POST, handleApiSettingsSave);
 
@@ -4757,11 +5180,14 @@ void loop() {
 
   // Fehlerspeicher und Codeblock-Wechsel haben Vorrang
   processFaultRequest();
+  processAdaptRequest();
   processCodeblockRequest();
   kwpKeepAlive();
 
   if (!faultRequestRunning &&
-      pendingFaultRequest == FAULT_REQUEST_NONE) {
+      pendingFaultRequest == FAULT_REQUEST_NONE &&
+      !adaptRunning &&
+      pendingAdaptRequest == ADAPT_REQUEST_NONE) {
     updateMeasurements();
   }
 
