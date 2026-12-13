@@ -7,7 +7,7 @@
 <p align="center">
   <b>Kleines OBD-Gerät für den VW T4 TDI: Live-Messwerte auf dem OLED und dem Handy,<br>
   Fehlerspeicher im Klartext und Codeblock-Umschaltung 102 ↔ 138 PS.</b><br>
-  ESP32-C3 · K-Line (KWP1281) · eigener WLAN-Hotspot · keine App, kein Internet nötig
+  ESP32-C3 · K-Line (KWP1281) · Bluetooth · Android-App mit Android Auto · kein Internet nötig
 </p>
 
 <p align="center">
@@ -37,7 +37,7 @@
 4. [Stromlaufplan](#stromlaufplan)
 5. [Software aufspielen](#software-aufspielen)
 6. [Bedienung am Gerät](#bedienung-am-gerät)
-7. [WebApp](#webapp)
+7. [App und Android Auto](#app-und-android-auto)
 8. [Einstellungen im Code](#einstellungen-im-code)
 9. [Technische Details](#technische-details)
 10. [Fehlersuche](#fehlersuche)
@@ -47,14 +47,15 @@
 
 ## Was das Gerät kann
 
-Der CodeBlockSwitchT4 steckt in der OBD-Buchse, spricht über die K-Line mit dem Motorsteuergerät (KWP1281) und zeigt die Werte auf einem kleinen OLED an. Gleichzeitig öffnet er einen eigenen WLAN-Hotspot, über den du im Browser deines Handys alles siehst und einstellst.
+Der CodeBlockSwitchT4 steckt in der OBD-Buchse, spricht über die K-Line mit dem Motorsteuergerät (KWP1281) und zeigt die Werte auf einem kleinen OLED an. Über Bluetooth siehst und bedienst du alles in der Android-App und über Android Auto auf dem Display im Auto. Alternativ lässt sich das Gerät mit WLAN-Hotspot für den Browser bauen, z. B. fürs iPhone.
 
 | | |
 |---|---|
 | 📟 **OLED-Anzeige** | Bordspannung, Ladedruck, aktueller Verbrauch, Fahrt-Durchschnitt und beliebig viele eigene Messwerte, per Taster durchschalten |
-| 📱 **WebApp** | Alle ausgewählten Werte live auf dem Handy, dazu Messwerteblöcke, Fehlerspeicher, Service, OLED-Konfiguration und Einstellungen |
+| 📱 **App** | Alle ausgewählten Werte live auf dem Handy, dazu Messwerteblöcke, Fehlerspeicher, Service, OLED-Konfiguration und Einstellungen |
+| 🚗 **Android Auto** | Live-Werte, Codeblock, Messwerte, Fehler und Service auf dem Autodisplay, auch ohne Google Play |
 | 🧩 **Voll modular** | Jedes Feld aus jedem Messwerteblock (1–255) lässt sich als eigener Wert auf OLED und Handy legen |
-| ⚡ **Codeblock 2 ↔ 3** | 102 PS ↔ 138 PS per langem Tastendruck oder in der WebApp, der WSC bleibt erhalten – **nur mit angepasster Motorsoftware** |
+| ⚡ **Codeblock 2 ↔ 3** | 102 PS ↔ 138 PS per langem Tastendruck, in der App oder über Android Auto, der WSC bleibt erhalten – **nur mit angepasster Motorsoftware** |
 | 🔧 **Fehlerspeicher** | Lesen und Löschen mit Klartext, Ursache und Auswirkung; beim Start automatischer Check (`! n FSP`) |
 | 🚐 **Alle Steuergeräte** | Fehlerspeicher auch von Bremse, Climatronic, Airbag, Kombiinstrument und Gateway – alles über die K-Line |
 | ⛽ **Verbrauch** | Aktueller Verbrauch in L/100 km und Fahrt-Durchschnitt, aus dem L/h-Wert des Steuergeräts und der Geschwindigkeit, mit einstellbarer Geschwindigkeitsabweichung |
@@ -68,7 +69,7 @@ Der CodeBlockSwitchT4 steckt in der OBD-Buchse, spricht über die K-Line mit dem
 
 Das Gerät ist nicht auf fest einprogrammierte Werte beschränkt. **Jeder Messwert, den das Motorsteuergerät liefert, kann zur Anzeige werden**, ganz ohne Code-Änderung:
 
-1. In der WebApp unter **Messwerte** einen Block wählen (1–255). Das Gerät liest alle vier Felder live und rechnet sie mit der passenden Einheit um.
+1. In der App unter **Messwerte** einen Block wählen (1–255). Das Gerät liest alle vier Felder live und rechnet sie mit der passenden Einheit um.
 2. Auf die gewünschte Karte tippen und bestätigen. Der Wert erscheint als **★ eigener Messwert**.
 3. Er ist sofort auf dem OLED (Taster) **und** auf der Live-Seite im Handy zu sehen.
 4. Unter **OLED** kannst du ihm eine kurze Bezeichnung geben (✎), ihn verschieben (▲▼), ausblenden (✕) oder löschen (🗑).
@@ -127,7 +128,7 @@ Drehzahl oder Einspritzmenge stehen deshalb nicht als feste Bildschirme bereit: 
 | Taster | ESP32 **GPIO9** ↔ **GPIO5** | GPIO9 mit internem Pull-up, GPIO5 per Software auf LOW |
 | Mitte R2 / R3 | ESP32 **GPIO0** | Bordspannung (ADC) |
 
-**Spannungsteiler:** Im Code ist das Verhältnis 47 : 10 hinterlegt (`R_TOP`, `R_BOTTOM`). Bei 16 V liegen so etwa 2,8 V am ADC. Kleine Abweichungen gleichst du in der WebApp mit der **Spannungskorrektur** aus.
+**Spannungsteiler:** Im Code ist das Verhältnis 47 : 10 hinterlegt (`R_TOP`, `R_BOTTOM`). Bei 16 V liegen so etwa 2,8 V am ADC. Kleine Abweichungen gleichst du in der App mit der **Spannungskorrektur** aus.
 
 > **GPIO9 ist ein Boot-Pin.** Wird der Taster beim Einschalten gedrückt, startet der ESP32 im Download-Modus und das Programm läuft nicht.
 
@@ -147,7 +148,7 @@ Drehzahl oder Einspritzmenge stehen deshalb nicht als feste Bildschirme bereit: 
    - **Adafruit SSD1306**
    - **Adafruit GFX Library** (kommt meist automatisch mit)
 
-`WiFi`, `WebServer`, `Wire` und `Preferences` sind im ESP32-Paket enthalten.
+`BLE`, `WiFi`, `WebServer`, `Wire` und `Preferences` sind im ESP32-Paket enthalten.
 
 ### 2. Board-Einstellungen
 
@@ -161,7 +162,13 @@ Drehzahl oder Einspritzmenge stehen deshalb nicht als feste Bildschirme bereit: 
 
 ### 3. Vor dem ersten Flashen
 
-**WLAN-Passwort ändern!** Über die WebApp lässt sich der Codeblock des Steuergeräts schreiben. In `CodeBlockSwitchT4.ino`:
+Standard ist Bluetooth, dafür ist nichts einzustellen. Wer stattdessen den WLAN-Hotspot für den Browser will (z. B. fürs iPhone), setzt in `CodeBlockSwitchT4.ino`:
+
+```cpp
+#define VERBINDUNG_WLAN 1
+```
+
+Dann unbedingt auch das **WLAN-Passwort ändern**, denn darüber lässt sich der Codeblock schreiben:
 
 ```cpp
 const char* AP_SSID = "CodeBlockSwitchT4";
@@ -194,9 +201,114 @@ Beim Einschalten erscheint das Startlogo, dann wird einmal der Fehlerspeicher ge
 
 ---
 
-## WebApp
+## App und Android Auto
 
-### Verbinden
+### App bauen und installieren
+
+Nötig ist ein Handy mit Android 8 oder neuer und Firmware ab Version 3.0.0 auf dem ESP32. Die App liegt im Ordner `android`. Ihre Seiten werden beim Bauen direkt aus `WebPages.h` übernommen, es gibt also nur eine Quelle für das Design. Nötig sind JDK 17 und das Android-SDK (kommt mit Android Studio).
+
+```bash
+cd android && ./gradlew :app:assembleDebug
+```
+
+Die fertige Datei ist `android/app/build/outputs/apk/debug/app-debug.apk`. Auf das Handy kopieren und öffnen. Die App hat keine Internet-Berechtigung.
+
+### Koppeln
+
+1. Zündung an, App **T4** öffnen und Bluetooth erlauben.
+2. Die App findet das Gerät, auf dem OLED erscheint ein **6-stelliger Code**.
+3. Code am Handy eingeben. Danach verbindet sich die App immer von selbst.
+
+Der Code ist bei jeder Kopplung neu. Nach etwa 30 Sekunden läuft er ab, **Nochmal versuchen** zeigt einen neuen. Das Gerät merkt sich bis zu 3 Handys und hat immer nur eine Verbindung gleichzeitig.
+
+### Android Auto
+
+<p align="center">
+  <img src="images/auto_medien_live.jpg" width="380" alt="Live-Übersicht als Medien-App">
+  &nbsp;
+  <img src="images/auto_medien_codeblock.jpg" width="380" alt="Codeblock als Medien-App">
+</p>
+<p align="center"><sub>Medien-App in der Desktop Head Unit, Beispielwerte</sub></p>
+
+Zuerst am Handy koppeln, im Auto geht das nicht. Das Aussehen auf dem Autodisplay gibt Google vor, deshalb sieht es dort anders aus als am Handy. In derselben App stecken zwei Ansichten, Android Auto wählt selbst aus:
+
+| Ansicht | Voraussetzung | Umfang |
+|---|---|---|
+| **Medien-App** | APK direkt installiert, „Unbekannte Quellen“ an | Live, Codeblock, Fehler, Messwerte, Service lesen und zurücksetzen |
+| **Vorlagen-App** | Installation aus Google Play | alle Bereiche, auch OLED und Einstellungen |
+
+#### Einrichten ohne Google Play
+
+1. APK installieren, **T4** am Handy öffnen und koppeln.
+2. In den Handy-Einstellungen **Android Auto** öffnen und ganz unten mehrmals auf **Version** tippen, bis der Entwicklermodus an ist.
+3. Oben rechts **⋮ → Entwicklereinstellungen** öffnen und **Unbekannte Quellen** einschalten. Das muss an bleiben, sonst verschwindet T4 wieder.
+4. Unter **Launcher anpassen** bei **T4** den Haken setzen.
+5. Handy neu mit dem Auto verbinden.
+
+> „Unbekannte Quellen“ erlaubt in Android Auto auch andere Apps, die nicht aus Google Play kommen.
+
+#### Bedienung im Auto
+
+| Bedienung | Wirkung |
+|---|---|
+| **▶ / Pause** | Werte laufend aktualisieren / anhalten |
+| **Weiter / Zurück** | nächster Wert, nächster Messwerteblock oder nächster Fehler |
+| **Pfeil oben links** | zur Liste mit **Live**, **Codeblock**, **Fehler** und **Mehr** (Messwerte, Service) |
+
+T4 spielt keinen Ton ab. Umschalten, Löschen und Zurücksetzen liegen jeweils hinter einem Ordner und müssen mit „Ja, …“ bestätigt werden. OLED, Einstellungen und das Ändern der Service-Werte gehen nur am Handy.
+
+<details>
+<summary><b>Am Mac oder PC ausprobieren (ohne Auto)</b></summary>
+
+Googles [Desktop Head Unit](https://developer.android.com/training/cars/testing/dhu) ist ein Autodisplay als Fenster. Installieren: in Android Studio im **SDK Manager → SDK Tools** das Paket **Android Auto Desktop Head Unit Emulator**.
+
+1. Handy per USB anschließen, USB-Debugging an.
+2. In Android Auto **⋮ → Server für Infotainmentsystem starten**.
+3. Erst danach das Fenster am Computer starten (Pfad für macOS):
+   ```bash
+   adb forward tcp:5277 tcp:5277 && cd ~/Library/Android/sdk/extras/google/auto && ./desktop-head-unit
+   ```
+
+Geht es nicht auf, Android Auto am Handy mit **Beenden erzwingen** schließen und von vorne anfangen.
+
+**Ohne ESP32:** Die Debug-App hat ein simuliertes Gerät mit Beispielwerten. Es bleibt aktiv, bis die App ganz beendet wird:
+
+```bash
+adb shell am force-stop io.github.hlukas1.codeblockswitcht4
+adb shell am start -n io.github.hlukas1.codeblockswitcht4/.MainActivity --ez demo true
+```
+
+In der Desktop Head Unit erscheint die Vorlagen-App auch ohne Google Play. Um dort die Medien-App zu sehen, mit `./gradlew :app:assembleDebug -PmediaOnly` bauen.
+
+</details>
+
+<details>
+<summary><b>Vorlagen-App über Google Play (interner Test)</b></summary>
+
+<p align="center"><img src="images/auto_vorlage_live.jpg" width="380" alt="Live-Werte in der Vorlagen-App"></p>
+
+Im echten Auto zeigt Android Auto die Vorlagen-App nur, wenn sie **aus Google Play** kommt. Ein interner Test reicht, eine Veröffentlichung ist nicht nötig. Dieser Weg ist noch nicht ausprobiert:
+
+1. Ein Google-Play-Entwicklerkonto (kostenpflichtig) und dort eine neue App anlegen.
+2. Einen Upload-Schlüssel erzeugen und gut sichern:
+   ```bash
+   keytool -genkeypair -v -keystore android/upload.jks -alias upload -keyalg RSA -keysize 4096 -validity 10000
+   ```
+3. `android/keystore.properties` anlegen (steht in `.gitignore`):
+   ```
+   storeFile=upload.jks
+   storePassword=...
+   keyAlias=upload
+   keyPassword=...
+   ```
+4. `cd android && ./gradlew :app:bundleRelease` ausführen und `app/build/outputs/bundle/release/app-release.aab` unter **Interner Test** hochladen.
+5. Sich selbst als Tester eintragen, vorher die selbst installierte APK am Handy löschen und die App über den Testlink installieren.
+
+Für jeden weiteren Upload `versionCode` in `android/app/build.gradle` erhöhen.
+
+</details>
+
+### Verbinden über WLAN (nur mit `VERBINDUNG_WLAN 1`)
 
 1. Zündung an – das Gerät startet und öffnet den Hotspot.
 2. Am Handy mit dem WLAN **CodeBlockSwitchT4** verbinden (Passwort aus dem Code).
@@ -319,6 +431,8 @@ Was sich nicht in der WebApp einstellen lässt, steht in `CodeBlockSwitchT4.ino`
 
 | Konstante | Standard | Bedeutung |
 |---|---|---|
+| `VERBINDUNG_WLAN` | `0` | `0` = Bluetooth mit Android-App, `1` = WLAN-Hotspot für den Browser |
+| `BLE_NAME` | `CodeBlockSwitchT4` | Bluetooth-Name |
 | `AP_SSID` / `AP_PASS` | `CodeBlockSwitchT4` / `12345678` | WLAN-Hotspot – **Passwort ändern!** |
 | `TESTBENCH_MODE` | `0` | `1` = Fahrzeug wird simuliert (Entwickeln am Schreibtisch) |
 | `R_TOP` / `R_BOTTOM` | 47 : 10 | Verhältnis des Spannungsteilers |
@@ -337,8 +451,10 @@ Die KWP1281-Zeiten (`FIVE_BAUD_BIT_US`, Timeouts, `KWP_KEEPALIVE_MS`) und `MSG_A
 
 ```
 CodeBlockSwitchT4/
-├── CodeBlockSwitchT4.ino        Logik: K-Line, KWP1281, OLED, Taster, Webserver
-├── WebPages.h                   HTML / CSS / JavaScript der WebApp
+├── CodeBlockSwitchT4.ino        Logik: K-Line, KWP1281, OLED, Taster, Schnittstelle zur App
+├── BleApi.h                     Bluetooth-Verbindung zur App
+├── WebPages.h                   HTML / CSS / JavaScript für App und WebApp
+├── android/                     Android-App mit Android Auto
 ├── AppIcon.h                    App-Icon als Byte-Array
 ├── FaultTable.h                 Fehlercodes mit Klartext, Ursache, Auswirkung
 ├── MwbTable.h                   Titel und Feldnamen der Messwerteblöcke
@@ -414,6 +530,8 @@ Der aktuelle Verbrauch wird über 35 Werte geglättet und unter 10 km/h als 0,0 
 
 ### API
 
+Über Bluetooth und WLAN gleich. Der Aufbau der Bluetooth-Pakete steht oben in `BleApi.h`.
+
 | Methode | Pfad | Funktion |
 |---|---|---|
 | GET | `/api/live` | Werte aller ausgewählten Bildschirme, Codeblock, Status |
@@ -444,10 +562,16 @@ Der aktuelle Verbrauch wird über 35 Werte geglättet und unter 10 km/h als 0,0 
 | `Kein Synchronisationsbyte` | Zündung an? K-Line an OBD 7? R1 (510 Ω) vorhanden? Gemeinsame Masse? |
 | `Erwartetes Keyword 01 8A fehlt` | Steuergerät spricht kein KWP1281 (z. B. KWP2000 / CAN) |
 | Echo-Warnungen | TX/RX vertauscht oder VCC am L9637D fehlt |
-| WebApp lädt nicht | Mit dem WLAN des Geräts verbunden? Mobile Daten aus? Adresse `http://192.168.4.1` |
+| App findet das Gerät nicht | Zündung an? Firmware ab 3.0.0 mit `VERBINDUNG_WLAN 0`? Ist noch ein anderes Handy verbunden? |
+| App meldet „Neu koppeln“ | „CodeBlockSwitchT4“ in den Bluetooth-Einstellungen des Handys entfernen und neu koppeln |
+| App fehlt in Android Auto | „Unbekannte Quellen“ in den Entwicklereinstellungen von Android Auto an? Unter „Launcher anpassen“ eingeschaltet? Handy neu verbunden? |
+| Werte im Auto ändern sich nicht | In T4 auf **▶** drücken |
+| Nur „–“ statt Motorwerten | Zündung an? Ohne Verbindung zum Motorsteuergerät kommt nur die Bordspannung |
+| App zeigt Beispielwerte | Testmodus ist noch aktiv: App mit **Beenden erzwingen** schließen und neu öffnen |
+| WebApp lädt nicht (WLAN) | Mit dem WLAN des Geräts verbunden? Mobile Daten aus? Adresse `http://192.168.4.1` |
 | WLAN instabil | Sendeleistung ist bewusst reduziert; Antenne des ESP32 frei halten |
 | ESP32 startet nicht | Taster (GPIO9) beim Einschalten gedrückt |
-| Spannung weicht ab | In der WebApp unter Einstellungen die Spannungskorrektur anpassen |
+| Spannung weicht ab | In der App unter Einstellungen die Spannungskorrektur anpassen |
 | Codeblock schreiben schlägt fehl | Zündung an? Diagnose an? Ein anderes Diagnosegerät gleichzeitig angeschlossen? |
 | „Sketch too big“ | Partition „Huge APP“ wählen |
 
@@ -459,8 +583,8 @@ Zum Testen ohne Fahrzeug: `#define TESTBENCH_MODE 1`.
 
 - **Codeblock schreiben verändert das Steuergerät.** Vorher die Originalcodierung notieren und nur Codierungen schreiben, die zu Motor und Getriebe passen.
 - **Mehr Leistung nur mit angepasster Motorsoftware:** Der Codeblock wählt nur zwischen zwei Kennfeldern, die die Software auf dem Steuergerät bereitstellen muss. Mit der Serien-Software bewirkt die Umschaltung keine Leistungsänderung.
-- Der Codeblock lässt sich in der WebApp auch während der Fahrt umschalten. Bedienung nur durch den Beifahrer; die neue Leistung ist erst nach einem Zündungswechsel im Stand aktiv.
-- **WLAN-Passwort ändern** – sonst kann jeder in Funkreichweite den Codeblock ändern oder den Fehlerspeicher löschen.
+- Der Codeblock lässt sich in der App und über Android Auto auch während der Fahrt umschalten. Bedienung nur durch den Beifahrer; die neue Leistung ist erst nach einem Zündungswechsel im Stand aktiv.
+- Mit WLAN: **Passwort ändern** – sonst kann jeder in Funkreichweite den Codeblock ändern oder den Fehlerspeicher löschen.
 - Leistungsänderungen können Betriebserlaubnis, Versicherung und Garantie betreffen.
 - OBD-Pin 16 führt Dauerplus: Gerät bei längerer Standzeit abziehen.
 - Fehlerspeicher löschen beseitigt nicht die Ursache.

@@ -1,0 +1,171 @@
+plugins {
+    id 'com.android.application'
+}
+
+// =====================================================
+// Die Seiten der App kommen direkt aus ../WebPages.h.
+// So gibt es nur EINE Quelle für das Design: Änderungen dort
+// landen beim nächsten Bauen automatisch in der App.
+// =====================================================
+abstract class ExtractPages extends DefaultTask {
+    @InputFile abstract RegularFileProperty getPages()
+    @InputFile abstract RegularFileProperty getSketch()
+    @InputFile abstract RegularFileProperty getIcon()
+    @OutputDirectory abstract DirectoryProperty getOut()
+
+    static final String RAW = 'R"rawliteral('
+    static final String RAW_END = ')rawliteral"'
+
+    @TaskAction void run() {
+        String src = pages.get().asFile.getText('UTF-8').replace('\r\n', '\n')
+        def version = (sketch.get().asFile.getText('UTF-8') =~ /#define FW_VERSION "([^"]+)"/)
+        if (!version.find()) throw new GradleException('FW_VERSION nicht gefunden')
+
+        Map<String, String> macros = [FW_VERSION: '"' + version.group(1) + '"']
+        ['NAV_HTML', 'ECU_JS'].each { macros[it] = body(src, '#define ' + it + ' ') }
+        String head = body(src, '#define HEAD_HTML(title) ')
+
+        File dir = new File(out.get().asFile, 'web')
+        dir.deleteDir()
+        dir.mkdirs()
+        ['APP_CSS': 'app.css', 'INDEX_HTML': 'index.html', 'MWB_HTML': 'mwb.html',
+         'FAULT_HTML': 'faults.html', 'OLED_HTML': 'oled.html',
+         'SETTINGS_HTML': 'settings.html', 'SERVICE_HTML': 'service.html'].each { name, file ->
+            String expr = body(src, 'const char ' + name + '[] PROGMEM = ')
+            String text = eval(expr, macros, head)
+            if (text.length() < 500) throw new GradleException(name + ' ist leer')
+            new File(dir, file).setText(text, 'UTF-8')
+        }
+        new File(dir, 'icon.png').bytes = icon.get().asFile.bytes
+    }
+
+    // Ausdruck ab "start" bis zum Semikolon bzw. Ende des Makros
+    static String body(String src, String start) {
+        int from = src.indexOf(start)
+        if (from < 0) throw new GradleException('Nicht gefunden: ' + start)
+        from += start.length()
+        int i = from
+        while (i < src.length()) {
+            if (src.startsWith(RAW, i)) { i = src.indexOf(RAW_END, i) + RAW_END.length(); continue }
+            char c = src.charAt(i)
+            if (c == '"') { i = src.indexOf('"', i + 1) + 1; continue }
+            if (c == ';' || c == '\n') break
+            i++
+        }
+        return src.substring(from, i)
+    }
+
+    // Setzt Textstücke und Makros zu einem Text zusammen
+    static String eval(String expr, Map<String, String> macros, String head) {
+        StringBuilder sb = new StringBuilder()
+        int i = 0
+        while (i < expr.length()) {
+            if (expr.startsWith(RAW, i)) {
+                int end = expr.indexOf(RAW_END, i)
+                sb.append(expr, i + RAW.length(), end)
+                i = end + RAW_END.length()
+            } else if (expr.charAt(i) == ('"' as char)) {
+                int end = expr.indexOf('"', i + 1)
+                sb.append(expr, i + 1, end)
+                i = end + 1
+            } else if (Character.isWhitespace(expr.charAt(i))) {
+                i++
+            } else {
+                int end = i
+                while (end < expr.length() && (Character.isLetterOrDigit(expr.charAt(end)) || expr.charAt(end) == ('_' as char))) end++
+                if (end == i) throw new GradleException('Unerwartet: ' + expr.substring(i, Math.min(i + 40, expr.length())))
+                String name = expr.substring(i, end)
+                if (name == 'HEAD_HTML') {
+                    int close = expr.indexOf(')', end)
+                    Map<String, String> m = new HashMap<>(macros)
+                    m.title = expr.substring(end + 1, close)
+                    sb.append(eval(head, m, head))
+                    i = close + 1
+                } else {
+                    if (!macros[name]) throw new GradleException('Unbekanntes Makro: ' + name)
+                    sb.append(eval(macros[name], macros, head))
+                    i = end
+                }
+            }
+        }
+        return sb.toString()
+    }
+}
+
+def extractPages = tasks.register('extractPages', ExtractPages) {
+    pages = rootProject.file('../WebPages.h')
+    sketch = rootProject.file('../CodeBlockSwitchT4.ino')
+    icon = rootProject.file('../images/app_icon.png')
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.sources.assets.addGeneratedSourceDirectory(extractPages) { it.out }
+    }
+}
+
+// Signatur für Google Play: Datei keystore.properties (nicht im Git)
+def keystoreFile = rootProject.file('keystore.properties')
+def keystore = new Properties()
+if (keystoreFile.exists()) keystoreFile.withInputStream { keystore.load(it) }
+
+android {
+    namespace 'io.github.hlukas1.codeblockswitcht4'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'io.github.hlukas1.codeblockswitcht4'
+        minSdk 26
+        targetSdk 36
+        versionCode 30001
+        versionName '3.0.0'
+        // -PmediaOnly: nur die Medien-Ansicht, zum Testen mit der Desktop Head Unit
+        manifestPlaceholders = [carAppEnabled: !project.hasProperty('mediaOnly')]
+    }
+
+    signingConfigs {
+        if (keystoreFile.exists()) {
+            release {
+                storeFile rootProject.file(keystore['storeFile'])
+                storePassword keystore['storePassword']
+                keyAlias keystore['keyAlias']
+                keyPassword keystore['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keystoreFile.exists()) signingConfig signingConfigs.release
+        }
+    }
+
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    testOptions {
+        unitTests.includeAndroidResources = true
+        unitTests.all { maxHeapSize = '3g' }
+    }
+    lint {
+        abortOnError true
+        // T4 hat keine Musik und soll nicht in der Mediensuche des Handys auftauchen
+        disable 'MissingIntentFilterForMediaSearch'
+    }
+}
+
+dependencies {
+    implementation 'androidx.activity:activity:1.10.1'
+    implementation 'androidx.core:core:1.16.0'
+    implementation 'androidx.media:media:1.7.0'
+    implementation 'androidx.car.app:app:1.7.0'
+    implementation 'androidx.car.app:app-projected:1.7.0'
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'androidx.test:core:1.6.1'
+    testImplementation 'org.robolectric:robolectric:4.16'
+    testImplementation 'androidx.car.app:app-testing:1.7.0'
+}

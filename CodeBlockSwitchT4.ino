@@ -3,9 +3,14 @@
 // OBD-Anzeige mit WebApp für den VW T4 TDI (KWP1281)
 // https://github.com/HLukas1/CodeBlockSwitchT4
 //
-// Version: 2.2.0   Stand: 12.12.2026
+// Version: 3.0.0   Stand: 12.12.2026
 //
 // Änderungen
+// 3.0.0  - Verbindung über Bluetooth (BLE) statt WLAN, mit
+//          Kopplungscode auf dem OLED
+//        - Android-App mit den Seiten der WebApp und Bedienung
+//          über Android Auto (Ordner "android")
+//        - WLAN-Hotspot weiter möglich: VERBINDUNG_WLAN 1
 // 2.2.0  - Service-Intervall im Kombiinstrument (Adresse 17)
 //          lesen, ändern und zurücksetzen (Anpassung)
 //        - WebApp neu gestaltet, Großanzeige "Am Gerät" und
@@ -36,18 +41,30 @@
 // Neue Version: FW_VERSION erhöhen und oben eintragen.
 // =====================================================
 
-#define FW_VERSION "2.2.0"
+#define FW_VERSION "3.0.0"
+
+// =====================================================
+// VERBINDUNG
+// 0 = Bluetooth, Bedienung über die Android-App
+// 1 = WLAN-Hotspot, Bedienung im Browser (z. B. iPhone)
+// =====================================================
+#define VERBINDUNG_WLAN 0
 
 #include <Arduino.h>
 #include <Wire.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
 #include <Fonts/FreeSans9pt7b.h>
+#include <Preferences.h>
+
+#if VERBINDUNG_WLAN
 #include <WiFi.h>
 #include <WebServer.h>
-#include <Preferences.h>
 #include "WebPages.h"
 #include "AppIcon.h"
+#else
+#include "BleApi.h"
+#endif
 
 
 // =====================================================
@@ -238,13 +255,19 @@ bool kwpRxInterbyteTimeout = false;
 uint16_t currentCodeblock = 0;
 
 // =====================================================
-// WLAN-HOTSPOT / WEBSERVER /SSID
+// VERBINDUNG ZUR APP (BLUETOOTH ODER WLAN)
 // =====================================================
 
+#if VERBINDUNG_WLAN
 const char* AP_SSID = "CodeBlockSwitchT4";
 const char* AP_PASS = "12345678";   // mind. 8 Zeichen
 
 WebServer server(80);
+#else
+const char* BLE_NAME = "CodeBlockSwitchT4";
+
+BleApi server;
+#endif
 
 // Zeitpunkt der letzten Webanfrage
 uint32_t lastWebRequest = 0;
@@ -3802,6 +3825,7 @@ void processFaultRequest() {
 // WEB-HANDLER
 // =====================================================
 
+#if VERBINDUNG_WLAN
 // HTML-Seiten nie aus dem Browser-Cache nehmen, sonst zeigt
 // das Handy nach einem Update noch die alte Oberfläche
 void sendHtmlPage(const char *html) {
@@ -3819,6 +3843,7 @@ void handleAppCss() {
   server.sendHeader("Cache-Control", "max-age=86400");
   server.send(200, "text/css", APP_CSS);
 }
+#endif
 
 // Codeblock aus der WebApp umschalten (?to=2 oder 3)
 void handleApiCodeblock() {
@@ -3858,6 +3883,7 @@ void handleApiCodeblockAck() {
   server.send(200, "application/json", "{\"ok\":true}");
 }
 
+#if VERBINDUNG_WLAN
 // App-Icon (Browser-Tab und Startbildschirm)
 void handleAppIcon() {
   server.sendHeader("Cache-Control", "max-age=86400");
@@ -3868,6 +3894,7 @@ void handleManifest() {
   server.sendHeader("Cache-Control", "max-age=86400");
   server.send(200, "application/manifest+json", APP_MANIFEST);
 }
+#endif
 
 // Livewerte aller Bildschirme aus der OLED-Liste
 //   k = 1 -> Wert kommt vom MSG (ohne Verbindung "-")
@@ -4011,10 +4038,12 @@ void loadSettings() {
   Serial.println(" %");
 }
 
+#if VERBINDUNG_WLAN
 void handleSettingsPage() {
   lastWebRequest = millis();
   sendHtmlPage(SETTINGS_HTML);
 }
+#endif
 
 void handleApiSettings() {
   lastWebRequest = millis();
@@ -4092,10 +4121,12 @@ void handleApiSettingsSave() {
 
 
 
+#if VERBINDUNG_WLAN
 void handleMwbPage() {
   lastWebRequest = millis();
   sendHtmlPage(MWB_HTML);
 }
+#endif
 
 // Steuergerät aus ?addr=15 (Hex wie in VCDS), sonst Motor
 uint8_t parseEcuArg() {
@@ -4487,12 +4518,14 @@ void processAdaptRequest() {
 
 // ----- Web -----
 
+#if VERBINDUNG_WLAN
 void handleServicePage() {
   lastWebRequest = millis();
   lastServicePageRequest = millis();
   touchWebEcu(KOMBI_ADDRESS);
   sendHtmlPage(SERVICE_HTML);
 }
+#endif
 
 bool adaptBusy() {
   return adaptRunning || pendingAdaptRequest != ADAPT_REQUEST_NONE ||
@@ -4611,11 +4644,13 @@ bool faultPageActive() {
          (millis() - lastFaultPageRequest) < 3000;
 }
 
+#if VERBINDUNG_WLAN
 void handleFaultPage() {
   lastWebRequest = millis();
   lastFaultPageRequest = millis();
   sendHtmlPage(FAULT_HTML);
 }
+#endif
 
 void handleApiFaultRead() {
   lastWebRequest = millis();
@@ -4729,10 +4764,12 @@ void sanitizeLabel(String n, char *out) {
   out[k] = 0;
 }
 
+#if VERBINDUNG_WLAN
 void handleOledPage() {
   lastWebRequest = millis();
   sendHtmlPage(OLED_HTML);
 }
+#endif
 
 void handleApiOled() {
   lastWebRequest = millis();
@@ -5005,6 +5042,61 @@ void handleApiOledUnit() {
   server.send(200, "application/json; charset=utf-8", json);
 }
 
+#if !VERBINDUNG_WLAN
+// =====================================================
+// BLUETOOTH-KOPPLUNG: CODE AUF DEM OLED
+// =====================================================
+
+// Das Display zeigt die obere und untere Hälfte des Bildspeichers
+// ineinander verschachtelt an. Deshalb nur eine Zeile an derselben
+// Stelle und in derselben Schrift wie die Spannung (6 Ziffern = 60 px).
+void oledShowPasskey(uint32_t key) {
+  char text[7];
+  snprintf(text, sizeof(text), "%06lu", (unsigned long)key);
+
+  display.clearDisplay();
+  display.setTextColor(SSD1306_WHITE);
+  display.setFont(&FreeSans9pt7b);
+  display.setTextSize(1);
+  display.setTextWrap(false);
+
+  int16_t x1, y1;
+  uint16_t w, h;
+  display.getTextBounds(text, 0, 0, &x1, &y1, &w, &h);
+
+  display.setCursor((OLED_WIDTH - (int)w) / 2 - x1, 43);
+  display.print(text);
+
+  // Standardschrift wiederherstellen
+  display.setTextWrap(true);
+  display.setFont(NULL);
+
+  display.display();
+}
+
+// true = Kopplung läuft gerade, der Code steht auf dem OLED
+bool showPairingCode() {
+  static uint32_t shown = UINT32_MAX;
+  uint32_t key;
+
+  if (server.passkeyVisible(key)) {
+    if (key != shown) {
+      shown = key;
+      oledShowPasskey(key);
+    }
+    return true;
+  }
+
+  // Fertig oder abgebrochen -> normale Anzeige wiederherstellen
+  if (shown != UINT32_MAX) {
+    shown = UINT32_MAX;
+    lastVoltageDisplay = 0;
+    applyScreen(currentScreenId);
+  }
+  return false;
+}
+#endif
+
 // =====================================================
 // SETUP
 // =====================================================
@@ -5067,9 +5159,10 @@ void setup() {
   
   
     // ------------------------------------------
-  // WLAN-HOTSPOT + WEBSERVER
+  // BLUETOOTH BZW. WLAN-HOTSPOT + WEBSERVER
   // ------------------------------------------
 
+#if VERBINDUNG_WLAN
   WiFi.mode(WIFI_AP);
   WiFi.softAP(AP_SSID, AP_PASS);
 
@@ -5081,36 +5174,45 @@ void setup() {
   server.on("/app.css", HTTP_GET, handleAppCss);
   server.on("/icon.png", HTTP_GET, handleAppIcon);
   server.on("/manifest.json", HTTP_GET, handleManifest);
+  server.on("/mwb", handleMwbPage);
+  server.on("/faults", HTTP_GET, handleFaultPage);
+  server.on("/oled", HTTP_GET, handleOledPage);
+  server.on("/settings", HTTP_GET, handleSettingsPage);
+  server.on("/service", HTTP_GET, handleServicePage);
+#endif
+
   server.on("/api/codeblock", HTTP_POST, handleApiCodeblock);
   server.on("/api/codeblock/ack", HTTP_POST, handleApiCodeblockAck);
   server.on("/api/live", handleApiLive);
-  server.on("/mwb", handleMwbPage);
   server.on("/api/mwb", handleApiMwb);
 
-  server.on("/faults", HTTP_GET, handleFaultPage);
   server.on("/api/faults", HTTP_GET, handleApiFaults);
   server.on("/api/faults/read", HTTP_POST, handleApiFaultRead);
   server.on("/api/faults/clear", HTTP_POST, handleApiFaultClear);
 
-  server.on("/oled", HTTP_GET, handleOledPage);
   server.on("/api/oled", HTTP_GET, handleApiOled);
   server.on("/api/oled/save", HTTP_POST, handleApiOledSave);
   server.on("/api/oled/custom", HTTP_POST, handleApiOledCustom);
   server.on("/api/oled/delete", HTTP_POST, handleApiOledDelete);
   server.on("/api/oled/unit", HTTP_POST, handleApiOledUnit);
 
-  server.on("/settings", HTTP_GET, handleSettingsPage);
-  server.on("/service", HTTP_GET, handleServicePage);
   server.on("/api/adapt", HTTP_GET, handleApiAdapt);
   server.on("/api/adapt/read", HTTP_POST, handleApiAdaptRead);
   server.on("/api/adapt/write", HTTP_POST, handleApiAdaptWrite);
   server.on("/api/settings", HTTP_GET, handleApiSettings);
   server.on("/api/settings/save", HTTP_POST, handleApiSettingsSave);
 
+#if VERBINDUNG_WLAN
   server.begin();
 
   Serial.print("Hotspot gestartet, IP: ");
   Serial.println(WiFi.softAPIP());
+#else
+  server.onIdle(kwpKeepAlive);
+  server.begin(BLE_NAME);
+
+  Serial.println("Bluetooth gestartet, wartet auf die App");
+#endif
 
   // Diagnose-Schalter aus dem Flash
   prefs.begin("diag", true);
@@ -5175,6 +5277,15 @@ void setup() {
 
 void loop() {
   server.handleClient();
+
+#if !VERBINDUNG_WLAN
+  // Kopplung läuft -> Code zeigen, Messungen kurz aussetzen
+  if (showPairingCode()) {
+    kwpKeepAlive();
+    delay(5);
+    return;
+  }
+#endif
 
   handleButton();
 

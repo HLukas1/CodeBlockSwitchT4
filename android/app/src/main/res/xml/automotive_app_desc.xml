@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<automotiveApp>
+    <!-- media: geht ohne Google Play, template: nur bei Installation aus Google Play -->
+    <uses name="media" />
+    <uses name="template" />
+</automotiveApp>

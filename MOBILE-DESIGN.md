@@ -12,6 +12,14 @@ Wird oft kurz und einhändig im Auto benutzt, Werte müssen auf einen Blick lesb
 - Modus: Overhaul (10.12.2026), Funktionen und Navigation unverändert
 - Offline: entfällt (es gibt nur das lokale Gerät); „ESP offline“ wird im Status angezeigt
 
+## Android-App (12.12.2026)
+
+- Die App (`android/`) übernimmt die Seiten beim Bauen aus `WebPages.h`. Änderungen nur dort machen.
+- `android/app/src/main/assets/bridge.js` leitet `fetch('/api/…')` über Bluetooth um und zeigt Kopplung und Verbindung mit `.modal` und `.toast`.
+- Android Auto (`…/car/`) nutzt Googles Vorlagen. Titel und Zeilentitel bleiben fest, weil jede Änderung als einer von 5 erlaubten Schritten zählt. `CarScreensTest` prüft das.
+- Medien-Ansicht (`T4MediaService`, `Art`): geht ohne Google Play. Werte als Bild in den Farben aus `APP_CSS`, Schreibbefehle nur hinter einem Bestätigungsordner. `MediaServiceTest` legt die Bilder in `android/app/build/media-art` ab.
+- Keine Fahrsperre, Entscheidung vom 12.12.2026.
+
 ## Regler
 
 | Regler | Wert | Grund |
