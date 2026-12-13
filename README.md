@@ -203,15 +203,19 @@ Beim Einschalten erscheint das Startlogo, dann wird einmal der Fehlerspeicher ge
 
 ## App und Android Auto
 
-### App bauen und installieren
+### App installieren
 
-Nötig ist ein Handy mit Android 8 oder neuer und Firmware ab Version 3.0.0 auf dem ESP32. Die App liegt im Ordner `android`. Ihre Seiten werden beim Bauen direkt aus `WebPages.h` übernommen, es gibt also nur eine Quelle für das Design. Nötig sind JDK 17 und das Android-SDK (kommt mit Android Studio).
+Nötig ist ein Handy mit Android 8 oder neuer und Firmware ab Version 3.0.0 auf dem ESP32.
+
+Die fertige APK gibt es unter [**Releases**](https://github.com/HLukas1/CodeBlockSwitchT4/releases/latest): am Handy herunterladen, öffnen und die Installation erlauben. Die App hat keine Internet-Berechtigung.
+
+**Selbst bauen:** Die App liegt im Ordner `android`. Ihre Seiten werden beim Bauen direkt aus `WebPages.h` übernommen, es gibt also nur eine Quelle für das Design. Nötig sind JDK 17 und das Android-SDK (kommt mit Android Studio).
 
 ```bash
 cd android && ./gradlew :app:assembleDebug
 ```
 
-Die fertige Datei ist `android/app/build/outputs/apk/debug/app-debug.apk`. Auf das Handy kopieren und öffnen. Die App hat keine Internet-Berechtigung.
+Die fertige Datei ist `android/app/build/outputs/apk/debug/app-debug.apk`. Eine selbst gebaute App hat eine andere Signatur, deshalb vorher die App aus dem Release löschen.
 
 ### Koppeln
 
